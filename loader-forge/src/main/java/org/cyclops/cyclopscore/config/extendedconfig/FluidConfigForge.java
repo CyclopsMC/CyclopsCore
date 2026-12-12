@@ -35,7 +35,6 @@ public abstract class FluidConfigForge<M extends ModBaseForge> extends ExtendedC
 
     /**
      * Create a default fluid instance.
-     * Since Minecraft 26.4, a single fluid instance represents both its source and flowing state.
      * @param mod The mod.
      * @param texturePrefixPath The texture prefix path.
      * @param fluidAttributesConsumer Consumer to modify the fluid type properties.

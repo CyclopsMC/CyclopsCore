@@ -33,7 +33,6 @@ public abstract class FluidConfigNeoForge extends ExtendedConfigCommon<FluidConf
 
     /**
      * Create a default fluid instance.
-     * Since Minecraft 26.4, a single fluid instance represents both its source and flowing state.
      * @param propertiesConsumer Consumer to modify the fluid properties.
      * @param block The liquid block supplier, or null if this fluid has no block.
      * @return A new fluid.
