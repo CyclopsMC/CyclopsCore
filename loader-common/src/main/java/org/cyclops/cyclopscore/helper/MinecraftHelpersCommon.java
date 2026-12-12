@@ -3,7 +3,7 @@ package org.cyclops.cyclopscore.helper;
 import com.mojang.logging.LogUtils;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
@@ -112,7 +112,7 @@ public abstract class MinecraftHelpersCommon implements IMinecraftHelpers {
     }
 
     @Override
-    public CompoundTag valueOutputToNbt(Consumer<ValueOutput> valueOutputConsumer, @Nullable HolderLookup.Provider lookupProvider) {
+    public CompoundTag valueOutputToNbt(Consumer<ValueOutput> valueOutputConsumer, @Nullable HolderGetter.Provider lookupProvider) {
         try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(new DummyPathElement(), LOGGER)) {
             TagValueOutput valueOutput = lookupProvider == null ? TagValueOutput.createWithoutContext(scopedCollector) : TagValueOutput.createWithContext(scopedCollector, lookupProvider);
             valueOutputConsumer.accept(valueOutput);
@@ -121,7 +121,7 @@ public abstract class MinecraftHelpersCommon implements IMinecraftHelpers {
     }
 
     @Override
-    public <T> T valueInputFromNbt(CompoundTag tag, HolderLookup.Provider lookupProvider, Function<ValueInput, T> valueInputConsumer) {
+    public <T> T valueInputFromNbt(CompoundTag tag, HolderGetter.Provider lookupProvider, Function<ValueInput, T> valueInputConsumer) {
         try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(new DummyPathElement(), LOGGER)) {
             ValueInput input = TagValueInput.create(scopedCollector, lookupProvider, tag);
             return valueInputConsumer.apply(input);

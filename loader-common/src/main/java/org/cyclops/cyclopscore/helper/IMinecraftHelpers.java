@@ -1,6 +1,7 @@
 package org.cyclops.cyclopscore.helper;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -163,7 +164,7 @@ public interface IMinecraftHelpers {
      * @return An NBT tag.
      */
     public default CompoundTag valueOutputToNbt(Consumer<ValueOutput> valueOutputConsumer) {
-        return valueOutputToNbt(valueOutputConsumer, null);
+        return valueOutputToNbt(valueOutputConsumer, (HolderGetter.Provider) null);
     }
 
     /**
@@ -172,7 +173,15 @@ public interface IMinecraftHelpers {
      * @param lookupProvider A lookup provider.
      * @return An NBT tag.
      */
-    public CompoundTag valueOutputToNbt(Consumer<ValueOutput> valueOutputConsumer, @Nullable HolderLookup.Provider lookupProvider);
+    public CompoundTag valueOutputToNbt(Consumer<ValueOutput> valueOutputConsumer, @Nullable HolderGetter.Provider lookupProvider);
+
+    /**
+     * Same as {@link #valueOutputToNbt(Consumer, HolderGetter.Provider)}, kept for binary compatibility.
+     */
+    // TODO: remove in next major
+    public default CompoundTag valueOutputToNbt(Consumer<ValueOutput> valueOutputConsumer, @Nullable HolderLookup.Provider lookupProvider) {
+        return valueOutputToNbt(valueOutputConsumer, (HolderGetter.Provider) lookupProvider);
+    }
 
     /**
      * Deserialize something from the given NBT tag as value input.
@@ -180,11 +189,19 @@ public interface IMinecraftHelpers {
      * @param lookupProvider A lookup provider.
      * @param valueInputConsumer Value input function.
      */
-    public default void valueInputFromNbtVoid(CompoundTag tag, HolderLookup.Provider lookupProvider, Consumer<ValueInput> valueInputConsumer) {
+    public default void valueInputFromNbtVoid(CompoundTag tag, HolderGetter.Provider lookupProvider, Consumer<ValueInput> valueInputConsumer) {
         valueInputFromNbt(tag, lookupProvider, i -> {
             valueInputConsumer.accept(i);
             return null;
         });
+    }
+
+    /**
+     * Same as {@link #valueInputFromNbtVoid(CompoundTag, HolderGetter.Provider, Consumer)}, kept for binary compatibility.
+     */
+    // TODO: remove in next major
+    public default void valueInputFromNbtVoid(CompoundTag tag, HolderLookup.Provider lookupProvider, Consumer<ValueInput> valueInputConsumer) {
+        valueInputFromNbtVoid(tag, (HolderGetter.Provider) lookupProvider, valueInputConsumer);
     }
 
     /**
@@ -195,7 +212,15 @@ public interface IMinecraftHelpers {
      * @return The deserialized thing.
      * @param <T> The thing to deserialize.
      */
-    public <T> T valueInputFromNbt(CompoundTag tag, HolderLookup.Provider lookupProvider, Function<ValueInput, T> valueInputConsumer);
+    public <T> T valueInputFromNbt(CompoundTag tag, HolderGetter.Provider lookupProvider, Function<ValueInput, T> valueInputConsumer);
+
+    /**
+     * Same as {@link #valueInputFromNbt(CompoundTag, HolderGetter.Provider, Function)}, kept for binary compatibility.
+     */
+    // TODO: remove in next major
+    public default <T> T valueInputFromNbt(CompoundTag tag, HolderLookup.Provider lookupProvider, Function<ValueInput, T> valueInputConsumer) {
+        return valueInputFromNbt(tag, (HolderGetter.Provider) lookupProvider, valueInputConsumer);
+    }
 
     /**
      * Indicate that the following recipe types should be sent from the server to clients.
