@@ -151,7 +151,7 @@ public class GuiMainMenuExtensionDevWorld {
                             mc.gui.setScreen(screen);
                         }
                     })
-                    .pos(screen.width / 2 + 102, screen.height / 4 + 56)
+                    .pos(screen.width / 2 + 102, screen.height / 4 + 72)
                     .size(58, 20)
                     .build();
             screen.addRenderableWidget(buttonBuilt);
