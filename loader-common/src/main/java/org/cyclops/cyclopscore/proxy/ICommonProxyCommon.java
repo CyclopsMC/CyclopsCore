@@ -21,6 +21,7 @@ public interface ICommonProxyCommon {
 
     /**
      * Register a block entity renderer.
+     * This must be called before {@link #registerRenderers()}, e.g. from ExtendedConfig#onRegistryRegistered.
      * @param blockEntityType The block entity type.
      * @param rendererFactory The block entity render factory.
      * @param <T> The block entity type.
