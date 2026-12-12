@@ -1,7 +1,6 @@
 package org.cyclops.cyclopscore.infobook;
 
 import com.google.common.collect.Lists;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -10,7 +9,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -221,50 +220,52 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        this.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        this.extractBackground(guiGraphics);
 
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, top, 0, 0, getPageWidth(), getGuiHeight(), 256, 256);
-        blitMirrored(guiGraphics, RenderPipelines.GUI_TEXTURED, texture, left + getPageWidth() - 1, top, 0, 0, getPageWidth(), getGuiHeight(), 256, 256, -1);
+        guiGraphics.blit(GuiPipeline.TEXTURED, texture, left, top, 0, 0, getPageWidth(), getGuiHeight(), 256, 256);
+        blitMirrored(guiGraphics, GuiPipeline.TEXTURED, texture, left + getPageWidth() - 1, top, 0, 0, getPageWidth(), getGuiHeight(), 256, 256, -1);
         int width = getPageWidth() - getOffsetXTotal();
         for (int i = 0; i < getPages(); i++) {
             infoBook.getCurrentSection().constructInfoSectionClient().drawScreen(this, guiGraphics, left + getOffsetXForPageWithWidths(i), top, getPageYOffset(), width, getGuiHeight(), infoBook.getCurrentPage() + i, mouseX, mouseY, getFootnoteOffsetX(), getFootnoteOffsetY());
         }
 
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(guiGraphics);
 
         for (int i = 0; i < getPages(); i++) {
             infoBook.getCurrentSection().constructInfoSectionClient().postDrawScreen(this, guiGraphics, left + getOffsetXForPageWithWidths(i), top + getPageYOffset(), width, getGuiHeight(), infoBook.getCurrentPage() + i, mouseX, mouseY);
         }
 
-        if (this.buttonNextPage.visible && IModHelpers.get().getRenderHelpers().isPointInButton(this.buttonNextPage, mouseX, mouseY)) {
+        if (this.buttonNextPage.isVisible() && IModHelpers.get().getRenderHelpers().isPointInButton(this.buttonNextPage, mouseX, mouseY)) {
             drawTooltip(guiGraphics, mouseX, mouseY, Component.translatable("infobook.cyclopscore.next_page"));
         }
-        if (this.buttonPreviousPage.visible && IModHelpers.get().getRenderHelpers().isPointInButton(this.buttonPreviousPage, mouseX, mouseY)) {
+        if (this.buttonPreviousPage.isVisible() && IModHelpers.get().getRenderHelpers().isPointInButton(this.buttonPreviousPage, mouseX, mouseY)) {
             drawTooltip(guiGraphics, mouseX, mouseY, Component.translatable("infobook.cyclopscore.previous_page"));
         }
-        if (this.buttonBack.visible && IModHelpers.get().getRenderHelpers().isPointInButton(this.buttonBack, mouseX, mouseY)) {
+        if (this.buttonBack.isVisible() && IModHelpers.get().getRenderHelpers().isPointInButton(this.buttonBack, mouseX, mouseY)) {
             drawTooltip(guiGraphics, mouseX, mouseY, Component.translatable("infobook.cyclopscore.last_page"));
         }
-        if (this.buttonParent.visible && IModHelpers.get().getRenderHelpers().isPointInButton(this.buttonParent, mouseX, mouseY)) {
+        if (this.buttonParent.isVisible() && IModHelpers.get().getRenderHelpers().isPointInButton(this.buttonParent, mouseX, mouseY)) {
             drawTooltip(guiGraphics, mouseX, mouseY, Component.translatable("infobook.cyclopscore.parent_section"));
         }
-        if (this.buttonExternal.visible && IModHelpers.get().getRenderHelpers().isPointInButton(this.buttonExternal, mouseX, mouseY)) {
+        if (this.buttonExternal.isVisible() && IModHelpers.get().getRenderHelpers().isPointInButton(this.buttonExternal, mouseX, mouseY)) {
             drawTooltip(guiGraphics, mouseX, mouseY, Component.translatable("infobook.cyclopscore.external"));
         }
     }
 
-    protected void extractBackgroundSuper(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+    protected void extractBackgroundSuper(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         // Do nothing
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int x, int y) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         // Do nothing
     }
 
@@ -272,7 +273,7 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
         guiGraphics.setTooltipForNextFrame(getFont(), component, mx, my);
     }
 
-    public void blitMirrored(GuiGraphicsExtractor guiGraphics, RenderPipeline renderPipeline, Identifier atlasLocation, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight, int color) {
+    public void blitMirrored(GuiGraphicsExtractor guiGraphics, GuiPipeline renderPipeline, Identifier atlasLocation, int x, int y, int u, int v, int width, int height, int textureWidth, int textureHeight, int color) {
         // Use blit with swapped U coordinates to achieve horizontal mirroring
         guiGraphics.blit(atlasLocation, x, y, x + width, y + height,
                 (u + width) / (float) textureWidth, u / (float) textureWidth,
@@ -327,10 +328,10 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
         InfoSection.Location current1 = new InfoSection.Location(infoBook.getCurrentPage(), infoBook.getCurrentSection());
         InfoSection.Location current2 = new InfoSection.Location(infoBook.getCurrentPage() + getPages() - 1, infoBook.getCurrentSection());
         InfoSection.Location wouldBeNext = infoBook.getCurrentSection().getNext(infoBook.getCurrentPage() + getPages() - 1, false);
-        this.buttonNextPage.visible = !current1.equals(wouldBeNext) && !current2.equals(wouldBeNext);
-        this.buttonPreviousPage.visible = !current1.equals(infoBook.getCurrentSection().getPrevious(infoBook.getCurrentPage(), false));
-        this.buttonParent.visible = infoBook.getCurrentSection() != null && infoBook.getCurrentSection().getParent() != null;
-        this.buttonBack.visible = infoBook.getHistory().currentSize() > 0;
+        this.buttonNextPage.setVisible(!current1.equals(wouldBeNext) && !current2.equals(wouldBeNext));
+        this.buttonPreviousPage.setVisible(!current1.equals(infoBook.getCurrentSection().getPrevious(infoBook.getCurrentPage(), false)));
+        this.buttonParent.setVisible(infoBook.getCurrentSection() != null && infoBook.getCurrentSection().getParent() != null);
+        this.buttonBack.setVisible(infoBook.getHistory().currentSize() > 0);
     }
 
     protected void applyNavigation() {
@@ -361,15 +362,15 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
     }
 
     public void drawHorizontalRule(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x - HR_WIDTH / 2, y - HR_HEIGHT / 2, 52, 180, HR_WIDTH, HR_HEIGHT, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, texture, x - HR_WIDTH / 2, y - HR_HEIGHT / 2, 52, 180, HR_WIDTH, HR_HEIGHT, 256, 256);
     }
 
     public void drawTextBanner(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x - BANNER_WIDTH / 2, y - BANNER_HEIGHT / 2, 52, 191, BANNER_WIDTH, BANNER_HEIGHT, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, texture, x - BANNER_WIDTH / 2, y - BANNER_HEIGHT / 2, 52, 191, BANNER_WIDTH, BANNER_HEIGHT, 256, 256);
     }
 
     public void drawArrowRight(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 210, ARROW_WIDTH, ARROW_HEIGHT, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0, 210, ARROW_WIDTH, ARROW_HEIGHT, 256, 256);
     }
 
     public void drawOuterBorder(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height) {
@@ -454,7 +455,9 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
         }
 
         @Override
-        public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        public void extractContents(GuiGraphicsExtractor guiGraphics) {
+            int mouseX = guiGraphics.mouseX();
+            int mouseY = guiGraphics.mouseY();
             if (this.visible) {
                 boolean isHover = mouseX >= this.getX() && mouseY >= this.getY() &&
                         mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
@@ -465,7 +468,7 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
                     k += width;
                 }
 
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, guiInfoBook.texture, this.getX(), this.getY(), k, l, width, height, 256, 256);
+                guiGraphics.blit(GuiPipeline.TEXTURED, guiInfoBook.texture, this.getX(), this.getY(), k, l, width, height, 256, 256);
             }
         }
 
@@ -501,7 +504,9 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
         }
 
         @Override
-        public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        public void extractContents(GuiGraphicsExtractor guiGraphics) {
+            int mouseX = guiGraphics.mouseX();
+            int mouseY = guiGraphics.mouseY();
             if (this.visible) {
                 boolean isHover = mouseX >= this.getX() && mouseY >= this.getY() &&
                         mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;

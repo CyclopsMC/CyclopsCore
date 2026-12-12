@@ -3,6 +3,7 @@ package org.cyclops.cyclopscore.config;
 import com.google.common.base.Supplier;
 import com.google.common.collect.*;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
@@ -33,6 +34,7 @@ public class ConfigHandlerForge extends ConfigHandlerCommon {
             return Lists.newArrayList();
         }
     });
+    private final Multimap<String, Pair<Identifier, java.util.function.Supplier<?>>> rawRegistryEntriesHolder = ArrayListMultimap.create();
     private Set<String> registryEventPassed = Sets.newHashSet();
 
     public ConfigHandlerForge(ModBaseForge<?> mod) {
@@ -57,6 +59,14 @@ public class ConfigHandlerForge extends ConfigHandlerCommon {
                     config.getNamedId()));
         }
         registryEntriesHolder.put(registry.key().toString(), Pair.of(config, callback));
+    }
+
+    @Override
+    public <V> void registerToRegistry(Registry<? super V> registry, Identifier id, java.util.function.Supplier<? extends V> value) {
+        if (this.registryEventPassed.contains(registry.key().toString())) {
+            throw new IllegalStateException(String.format("Tried registering %s after its registration event.", id));
+        }
+        rawRegistryEntriesHolder.put(registry.key().toString(), Pair.of(id, value));
     }
 
     @SubscribeEvent
@@ -84,6 +94,9 @@ public class ConfigHandlerForge extends ConfigHandlerCommon {
             } catch (Exception e) {
                 e.printStackTrace();
             }
+        });
+        rawRegistryEntriesHolder.get(event.getRegistryKey().toString()).forEach((pair) -> {
+            event.register((ResourceKey) event.getRegistryKey(), pair.getLeft(), (java.util.function.Supplier) pair.getRight());
         });
     }
 
@@ -171,13 +184,13 @@ public class ConfigHandlerForge extends ConfigHandlerCommon {
 
     public static ModConfig.Type modConfigLocationToType(ModConfigLocation modConfigLocation) {
         switch (modConfigLocation) {
-            case COMMON -> {
+            case LOCAL -> {
                 return ModConfig.Type.COMMON;
             }
             case CLIENT -> {
                 return ModConfig.Type.CLIENT;
             }
-            case SERVER -> {
+            case SYNCED -> {
                 return ModConfig.Type.SERVER;
             }
             case STARTUP -> {

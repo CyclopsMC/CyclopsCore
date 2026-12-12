@@ -111,8 +111,8 @@ public abstract class ContainerExtended extends AbstractContainerMenu implements
 
     }
 
-    protected Slot createNewSlot(Container inventory, int index, int x, int y) {
-        return new Slot(inventory, index, x, y);
+    protected Slot createNewSlot(Container inventory, int index, int x, int y, Slot.Section section) {
+        return new Slot(inventory, index, x, y, section);
     }
 
     public static void setSlotPosX(Slot slot, int newValue) {
@@ -131,10 +131,14 @@ public abstract class ContainerExtended extends AbstractContainerMenu implements
     }
 
     protected void addInventory(Container inventory, int indexOffset, int offsetX, int offsetY, int rows, int cols) {
+        addInventory(inventory, indexOffset, offsetX, offsetY, rows, cols, Slot.Section.CONTAINER);
+    }
+
+    protected void addInventory(Container inventory, int indexOffset, int offsetX, int offsetY, int rows, int cols, Slot.Section section) {
         for (int y = 0; y < rows; y++) {
             for (int x = 0; x < cols; x++) {
                 // Slot params: id, x-coord, y-coord (coords are relative to gui box)
-                addSlot(createNewSlot(inventory, x + y * cols + indexOffset, offsetX + x * ITEMBOX, offsetY + y * ITEMBOX));
+                addSlot(createNewSlot(inventory, x + y * cols + indexOffset, offsetX + x * ITEMBOX, offsetY + y * ITEMBOX, section));
             }
         }
     }
@@ -150,10 +154,10 @@ public abstract class ContainerExtended extends AbstractContainerMenu implements
         int cols = 9;
 
         // Player hotbar
-        addInventory(inventory, 0, offsetX, offsetY + 58, 1, cols);
+        addInventory(inventory, 0, offsetX, offsetY + 58, 1, cols, Slot.Section.HOTBAR);
 
         // Player inventory
-        addInventory(inventory, cols, offsetX, offsetY, rows, cols);
+        addInventory(inventory, cols, offsetX, offsetY, rows, cols, Slot.Section.INVENTORY);
     }
 
     /**

@@ -1,22 +1,26 @@
 package org.cyclops.cyclopscore.client.particle;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import org.cyclops.cyclopscore.Reference;
+import javax.annotation.Nullable;
+
+import java.util.Locale;
 
 /**
  * A blurred static fading particle with any possible color.
@@ -25,20 +29,7 @@ import org.cyclops.cyclopscore.Reference;
  */
 public class ParticleBlur extends SingleQuadParticle {
 
-    public static final RenderPipeline.Snippet PARTICLE_SNIPPET_BLUR = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET) // Modified from RenderPipelines.PARTICLE_SNIPPET
-            .withVertexShader("core/particle")
-//            .withFragmentShader("core/particle") // Was this
-            .withFragmentShader(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "core/particle_blur"))
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
-            .withVertexBinding(0, DefaultVertexFormat.PARTICLE)
-            .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .withDepthStencilState(DepthStencilState.DEFAULT)
-            .buildSnippet();
-    public static final RenderPipeline RENDER_PIPELINE = RenderPipeline.builder(PARTICLE_SNIPPET_BLUR) // Modified from RenderPipelines.TRANSLUCENT_PARTICLE
-            .withLocation(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "pipeline/translucent_particle_blur"))
-            .withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE)))
-            .build();
-    public static final SingleQuadParticle.Layer LAYER = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, RENDER_PIPELINE);
+    public static final SingleQuadParticle.Layer LAYER = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, ParticleBlur::getRenderPipeline);
 
     private static final int MAX_VIEW_DISTANCE = 30;
 
@@ -83,6 +74,39 @@ public class ParticleBlur extends SingleQuadParticle {
                 || renderentity.distanceToSqr(x, y, z) > visibleDistance * visibleDistance) {
             lifetime = 0;
         }
+    }
+
+    // Modified from RenderPipelines#particle, using a blur shader and additive blending when OIT is disabled.
+    public static RenderPipeline getRenderPipeline(@Nullable OitStage stage) {
+        return RenderPipelines.dynamicPipeline(stage, Reference.MOD_ID + ":particle_blur", oitStage -> {
+            RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+                    .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                    .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                    .withBindGroupLayout(BindGroupLayouts.FOG)
+                    .withVertexShader("core/particle")
+                    .withFragmentShader(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "core/particle_blur"))
+                    .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+                    .withVertexBinding(0, DefaultVertexFormat.PARTICLE)
+                    .withPrimitiveTopology(PrimitiveTopology.QUADS);
+            String prefix = "";
+            if (oitStage == null) {
+                builder.withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE)))
+                        .withDepthStencilState(DepthStencilState.DEFAULT)
+                        .withBindGroupLayout(BindGroupLayouts.SAMPLER2);
+            } else {
+                prefix = "oit_" + oitStage.name().toLowerCase(Locale.ROOT) + "_";
+                builder.withShaderDefine("OIT_ADDITIVE");
+                switch (oitStage) {
+                    case DEPTH_BOUNDS -> builder.withSnippet(RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET);
+                    case TRANSMITTANCE -> builder.withSnippet(RenderPipelines.OIT_TRANSMITTANCE_SNIPPET);
+                    case ACCUMULATE -> builder.withSnippet(RenderPipelines.OIT_ACCUMULATE_SNIPPET)
+                            .withBindGroupLayout(BindGroupLayouts.SAMPLER2);
+                }
+            }
+            return builder
+                    .withLocation(Identifier.fromNamespaceAndPath(Reference.MOD_ID, "pipeline/" + prefix + "translucent_particle_blur"))
+                    .build();
+        });
     }
 
     @Override

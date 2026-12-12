@@ -1,25 +1,27 @@
 package org.cyclops.cyclopscore.config.extendedconfig;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.ForgeFlowingFluid;
 import org.cyclops.cyclopscore.config.ConfigurableTypeCommon;
 import org.cyclops.cyclopscore.config.ConfigurableTypesForge;
-import org.cyclops.cyclopscore.datastructure.Wrapper;
 import org.cyclops.cyclopscore.init.IModBase;
 import org.cyclops.cyclopscore.init.ModBaseForge;
 
+import javax.annotation.Nullable;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Config for fluids.
  * @author rubensworks
  * @see ExtendedConfigCommon
  */
-public abstract class FluidConfigForge<M extends ModBaseForge> extends ExtendedConfigCommon<FluidConfigForge<M>, ForgeFlowingFluid.Properties, M> {
+public abstract class FluidConfigForge<M extends ModBaseForge> extends ExtendedConfigCommon<FluidConfigForge<M>, Fluid, M> {
 
     /**
      * Make a new instance.
@@ -27,12 +29,24 @@ public abstract class FluidConfigForge<M extends ModBaseForge> extends ExtendedC
      * @param namedId The unique name ID for the configurable.
      * @param elementConstructor The element constructor.
      */
-    public FluidConfigForge(M mod, String namedId, Function<FluidConfigForge<M>, ForgeFlowingFluid.Properties> elementConstructor) {
+    public FluidConfigForge(M mod, String namedId, Function<FluidConfigForge<M>, ? extends Fluid> elementConstructor) {
         super(mod, namedId, elementConstructor);
     }
 
-    protected static ForgeFlowingFluid.Properties getDefaultFluidProperties(IModBase mod, String texturePrefixPath,
-                                                                            Consumer<FluidType.Properties> fluidAttributesConsumer) {
+    /**
+     * Create a default fluid instance.
+     * Since Minecraft 26.4, a single fluid instance represents both its source and flowing state.
+     * @param mod The mod.
+     * @param texturePrefixPath The texture prefix path.
+     * @param fluidAttributesConsumer Consumer to modify the fluid type properties.
+     * @param fluidPropertiesConsumer Consumer to modify the fluid properties.
+     * @param block The liquid block supplier, or null if this fluid has no block.
+     * @return A new fluid.
+     */
+    protected static ForgeFlowingFluid createDefaultFluid(IModBase mod, String texturePrefixPath,
+                                                          Consumer<FluidType.Properties> fluidAttributesConsumer,
+                                                          Consumer<Fluid.Properties> fluidPropertiesConsumer,
+                                                          @Nullable Supplier<? extends LiquidBlock> block) {
         FluidType.Properties fluidAttributes = FluidType.Properties.create();
         fluidAttributesConsumer.accept(fluidAttributes);
         FluidType fluidType = new FluidType(fluidAttributes) {
@@ -58,25 +72,13 @@ public abstract class FluidConfigForge<M extends ModBaseForge> extends ExtendedC
             }
         };
 
-        Wrapper<ForgeFlowingFluid.Properties> properties = new Wrapper<>();
-        final Wrapper<Fluid> source = new Wrapper<>();
-        final Wrapper<Fluid> flowing = new Wrapper<>();
-        properties.set(new ForgeFlowingFluid.Properties(
-                () -> fluidType,
-                () -> {
-                    if (source.get() == null) {
-                        source.set(new ForgeFlowingFluid.Source(properties.get()));
-                    }
-                    return source.get();
-                },
-                () -> {
-                    if (flowing.get() == null) {
-                        flowing.set(new ForgeFlowingFluid.Flowing(properties.get()));
-                    }
-                    return flowing.get();
-                }
-        ));
-        return properties.get();
+        Fluid.Properties fluidProperties = Fluid.Properties.of();
+        fluidPropertiesConsumer.accept(fluidProperties);
+        ForgeFlowingFluid.Properties properties = new ForgeFlowingFluid.Properties(() -> fluidType);
+        if (block != null) {
+            properties.block(block);
+        }
+        return new ForgeFlowingFluid(fluidProperties, properties);
     }
 
     @Override

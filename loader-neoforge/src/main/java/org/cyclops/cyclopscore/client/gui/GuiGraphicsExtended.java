@@ -43,10 +43,12 @@ public class GuiGraphicsExtended {
         if (!itemStack.isEmpty()) {
             this.guiGraphics.pose().pushMatrix();
             this.guiGraphics.itemBar(itemStack, x, y);
+            ItemDecoratorHandler decoratorHandler = ItemDecoratorHandler.of(itemStack);
+            decoratorHandler.extractDecorations(this.guiGraphics, font, itemStack, x, y, true);
             this.guiGraphics.itemCooldown(itemStack, x, y);
             this.itemCount(font, itemStack, x, y, text); // Changed line
+            decoratorHandler.extractDecorations(this.guiGraphics, font, itemStack, x, y, false);
             this.guiGraphics.pose().popMatrix();
-            ItemDecoratorHandler.of(itemStack).render(this.guiGraphics, font, itemStack, x, y);
         }
     }
 }

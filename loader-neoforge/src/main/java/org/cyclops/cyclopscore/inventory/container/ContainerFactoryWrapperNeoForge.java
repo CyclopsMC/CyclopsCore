@@ -3,12 +3,12 @@ package org.cyclops.cyclopscore.inventory.container;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.neoforged.neoforge.network.IContainerFactory;
+import net.neoforged.neoforge.network.ExtendedMenuSupplier;
 
 /**
  * @author rubensworks
  */
-public class ContainerFactoryWrapperNeoForge<T extends AbstractContainerMenu> implements IContainerFactory<T> {
+public class ContainerFactoryWrapperNeoForge<T extends AbstractContainerMenu> implements ExtendedMenuSupplier<T> {
 
     private final IContainerFactoryCommon<T> containerFactoryCommon;
 

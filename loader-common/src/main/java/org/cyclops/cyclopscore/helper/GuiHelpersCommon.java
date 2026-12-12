@@ -3,7 +3,7 @@ package org.cyclops.cyclopscore.helper;
 import com.google.common.collect.Lists;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.tuple.Pair;
@@ -60,7 +60,7 @@ public class GuiHelpersCommon implements IGuiHelpers {
                 textureY += offset;
             }
 
-            gui.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, textureX, textureY, scaledWidth, scaledHeight, 256, 256);
+            gui.blit(GuiPipeline.TEXTURED, texture, x, y, textureX, textureY, scaledWidth, scaledHeight, 256, 256);
         }
     }
 

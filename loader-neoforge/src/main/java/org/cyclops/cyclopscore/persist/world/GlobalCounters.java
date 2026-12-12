@@ -52,8 +52,8 @@ public class GlobalCounters extends WorldStorage<GlobalCounters> {
         public Access(ModBaseNeoForge<?> mod) {
             super(new SavedDataType<>(
                     Identifier.fromNamespaceAndPath(mod.getModId(), "globalcounters"),
-                    (ctx) -> new GlobalCounters(Maps.newHashMap()),
-                    ctx -> RecordCodecBuilder.create(instance -> instance.group(
+                    () -> new GlobalCounters(Maps.newHashMap()),
+                    RecordCodecBuilder.create(instance -> instance.group(
                             Codec.dispatchedMap(Codec.STRING, (key) -> Codec.INT).fieldOf("counters").forGetter(data -> data.counters)
                     ).apply(instance, GlobalCounters::new))
             ), mod);

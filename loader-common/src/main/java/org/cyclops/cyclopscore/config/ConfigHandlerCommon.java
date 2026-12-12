@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import java.util.function.Supplier;
 
 /**
  * Create config file and register items and blocks from the given ExtendedConfigs.
@@ -140,6 +141,17 @@ public abstract class ConfigHandlerCommon {
     public abstract <V> void registerToRegistry(Registry<? super V> registry,
                                        ExtendedConfigRegistry<?, V, ?> config,
                                        @Nullable Callable<?> callback);
+
+    /**
+     * Register the given entry to the given registry, without it being backed by a config.
+     * This method will safely wait until the correct registry event for registering the entry.
+     * This is for example useful for client registries such as menu screens and renderers.
+     * @param registry The registry.
+     * @param id The entry id.
+     * @param value The entry supplier.
+     * @param <V> The entry type.
+     */
+    public abstract <V> void registerToRegistry(Registry<? super V> registry, Identifier id, Supplier<? extends V> value);
 
     public static Identifier getConfigId(ExtendedConfigCommon<?, ?, ?> config) {
         return Identifier.fromNamespaceAndPath(config.getMod().getModId(), config.getNamedId());

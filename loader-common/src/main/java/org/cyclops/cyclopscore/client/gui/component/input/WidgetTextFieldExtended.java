@@ -5,7 +5,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import org.cyclops.cyclopscore.client.gui.image.Images;
 
@@ -40,10 +40,10 @@ public class WidgetTextFieldExtended extends EditBox {
     protected void drawBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         setX(getX() - 1);
         setY(getY() - 1);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Images.WIDGETS, getX(), getY(), 0, 0, width / 2, height / 2, 256, 256);//top left
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Images.WIDGETS, getX() + width / 2, getY(), 200 - width / 2, 0, width / 2, height / 2, 256, 256);//top right
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Images.WIDGETS, getX(), getY() + height / 2, 0, 20 - height / 2, width / 2, height / 2, 256, 256);//bottom left
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Images.WIDGETS, getX() + width / 2, getY() + height / 2, 200 - width / 2, 20 - height / 2, width / 2, height / 2, 256, 256);//bottom right
+        guiGraphics.blit(GuiPipeline.TEXTURED, Images.WIDGETS, getX(), getY(), 0, 0, width / 2, height / 2, 256, 256);//top left
+        guiGraphics.blit(GuiPipeline.TEXTURED, Images.WIDGETS, getX() + width / 2, getY(), 200 - width / 2, 0, width / 2, height / 2, 256, 256);//top right
+        guiGraphics.blit(GuiPipeline.TEXTURED, Images.WIDGETS, getX(), getY() + height / 2, 0, 20 - height / 2, width / 2, height / 2, 256, 256);//bottom left
+        guiGraphics.blit(GuiPipeline.TEXTURED, Images.WIDGETS, getX() + width / 2, getY() + height / 2, 200 - width / 2, 20 - height / 2, width / 2, height / 2, 256, 256);//bottom right
         setX(getX() + 1);
         setY(getY() + 1);
     }
@@ -55,11 +55,14 @@ public class WidgetTextFieldExtended extends EditBox {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTicks = guiGraphics.partialTicks();
         if(background) {
             drawBackground(guiGraphics, mouseX, mouseY, partialTicks);
         }
-        super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        super.extractWidgetRenderState(guiGraphics);
     }
 
     @Override

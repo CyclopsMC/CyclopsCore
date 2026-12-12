@@ -2,7 +2,7 @@ package org.cyclops.cyclopscore.helper;
 
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -41,7 +41,7 @@ public class GuiHelpersFabric extends GuiHelpersCommon implements IGuiHelpersFab
                 // Fluids can have a custom overlay color, use this to render.
                 Triple<Float, Float, Float> colorParts = renderHelpers.getFluidVertexBufferColor(fluidStack);
 
-                gui.blitSprite(RenderPipelines.GUI_OPAQUE_TEXTURED_BACKGROUND, icon, x, y - textureHeight - verticalOffset + height, width, textureHeight, ARGB.colorFromFloat(1, colorParts.getLeft(), colorParts.getMiddle(), colorParts.getRight()));
+                gui.blitSprite(GuiPipeline.OPAQUE_TEXTURED_BACKGROUND, icon, x, y - textureHeight - verticalOffset + height, width, textureHeight, ARGB.colorFromFloat(1, colorParts.getLeft(), colorParts.getMiddle(), colorParts.getRight()));
 
                 verticalOffset = verticalOffset + 16;
             }
@@ -63,7 +63,7 @@ public class GuiHelpersFabric extends GuiHelpersCommon implements IGuiHelpersFab
                                          Identifier textureOverlay, int overlayTextureX, int overlayTextureY) {
         renderFluidTank(gui, fluidStack, amount, capacity, x, y, width, height);
         if (fluidStack != null && capacity > 0) {
-            gui.blit(RenderPipelines.GUI_OPAQUE_TEXTURED_BACKGROUND, textureOverlay, x, y, overlayTextureX, overlayTextureY, width, height, 256, 256);
+            gui.blit(GuiPipeline.OPAQUE_TEXTURED_BACKGROUND, textureOverlay, x, y, overlayTextureX, overlayTextureY, width, height, 256, 256);
         }
     }
 

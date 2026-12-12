@@ -64,7 +64,7 @@ public abstract class WorldStorage<T extends WorldStorage> extends SavedData {
 
         protected synchronized T getTransientInstance() {
             if (transientInstance == null) {
-                transientInstance = savedDataType.factory().create(null);
+                transientInstance = savedDataType.constructor().get();
             }
             return transientInstance;
         }

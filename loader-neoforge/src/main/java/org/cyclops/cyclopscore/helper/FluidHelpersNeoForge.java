@@ -197,7 +197,7 @@ public class FluidHelpersNeoForge implements IFluidHelpersNeoForge {
         } else {
             FluidStack movedStack = moved.resource().toStack(moved.amount());
             if (!simulate && player != null) {
-                SoundEvent soundevent = moved.resource().getFluidType().getSound(movedStack, emptySound ? SoundActions.BUCKET_EMPTY : SoundActions.BUCKET_FILL);
+                SoundEvent soundevent = emptySound ? moved.resource().getFluid().getSound(SoundActions.BUCKET_EMPTY) : moved.resource().getFluid().getPickupSound().orElse(null);
                 if (soundevent != null) {
                     player.level().playSound(null, player.getX(), player.getY() + (double)0.5F, player.getZ(), soundevent, SoundSource.BLOCKS, 1.0F, 1.0F);
                 }

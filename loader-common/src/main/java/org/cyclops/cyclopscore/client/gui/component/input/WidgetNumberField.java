@@ -96,16 +96,16 @@ public class WidgetNumberField extends WidgetTextFieldExtended {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         int offsetX = 0;
         if(arrows) {
-            arrowUp.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-            arrowDown.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            arrowUp.extractRenderState(guiGraphics);
+            arrowDown.extractRenderState(guiGraphics);
             offsetX = arrowUp.getWidth();
             setX(getX() + offsetX);
             width -= offsetX;
         }
-        super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        super.extractWidgetRenderState(guiGraphics);
         if(arrows) {
             setX(getX() - offsetX);
             width += offsetX;

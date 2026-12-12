@@ -1,28 +1,25 @@
 package org.cyclops.cyclopscore.config.extendedconfig;
 
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.cyclops.cyclopscore.config.ConfigurableTypeCommon;
 import org.cyclops.cyclopscore.config.ConfigurableTypesNeoForge;
-import org.cyclops.cyclopscore.datastructure.Wrapper;
 import org.cyclops.cyclopscore.init.ModBaseNeoForge;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Config for fluids.
  * @author rubensworks
  * @see ExtendedConfigCommon
  */
-public abstract class FluidConfigNeoForge extends ExtendedConfigCommon<FluidConfigNeoForge, BaseFlowingFluid.Properties, ModBaseNeoForge<?>> {
+public abstract class FluidConfigNeoForge extends ExtendedConfigCommon<FluidConfigNeoForge, Fluid, ModBaseNeoForge<?>> {
 
     private FluidClientConfigNeoForge clientConfig;
-
-    private Fluid sourceFluid;
-    private Fluid flowingFluid;
 
     /**
      * Make a new instance.
@@ -30,44 +27,21 @@ public abstract class FluidConfigNeoForge extends ExtendedConfigCommon<FluidConf
      * @param namedId The unique name ID for the configurable.
      * @param elementConstructor The element constructor.
      */
-    public FluidConfigNeoForge(ModBaseNeoForge<?> mod, String namedId, Function<FluidConfigNeoForge, BaseFlowingFluid.Properties> elementConstructor) {
+    public FluidConfigNeoForge(ModBaseNeoForge<?> mod, String namedId, Function<FluidConfigNeoForge, ? extends Fluid> elementConstructor) {
         super(mod, namedId, elementConstructor);
     }
 
-    public Fluid getSourceFluid() {
-        return sourceFluid;
-    }
-
-    public Fluid getFlowingFluid() {
-        return flowingFluid;
-    }
-
-    protected static BaseFlowingFluid.Properties getDefaultFluidProperties(FluidConfigNeoForge config, Consumer<FluidType.Properties> fluidAttributesConsumer) {
-        FluidType.Properties fluidAttributes = FluidType.Properties.create();
-        fluidAttributesConsumer.accept(fluidAttributes);
-        FluidType fluidType = new FluidType(fluidAttributes);
-
-        Wrapper<BaseFlowingFluid.Properties> properties = new Wrapper<>();
-        final Wrapper<Fluid> source = new Wrapper<>();
-        final Wrapper<Fluid> flowing = new Wrapper<>();
-        properties.set(new BaseFlowingFluid.Properties(
-                () -> fluidType,
-                () -> {
-                    if (source.get() == null) {
-                        source.set(new BaseFlowingFluid.Source(properties.get()));
-                        config.sourceFluid = source.get();
-                    }
-                    return source.get();
-                },
-                () -> {
-                    if (flowing.get() == null) {
-                        flowing.set(new BaseFlowingFluid.Flowing(properties.get()));
-                        config.flowingFluid = flowing.get();
-                    }
-                    return flowing.get();
-                }
-        ));
-        return properties.get();
+    /**
+     * Create a default fluid instance.
+     * Since Minecraft 26.4, a single fluid instance represents both its source and flowing state.
+     * @param propertiesConsumer Consumer to modify the fluid properties.
+     * @param block The liquid block supplier, or null if this fluid has no block.
+     * @return A new fluid.
+     */
+    protected static BaseFlowingFluid createDefaultFluid(Consumer<Fluid.Properties> propertiesConsumer, @Nullable Supplier<? extends LiquidBlock> block) {
+        Fluid.Properties properties = Fluid.Properties.of();
+        propertiesConsumer.accept(properties);
+        return new BaseFlowingFluid(properties, block);
     }
 
     @Override

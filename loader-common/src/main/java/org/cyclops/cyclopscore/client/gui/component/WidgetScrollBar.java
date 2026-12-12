@@ -5,10 +5,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.cyclops.cyclopscore.helper.IModHelpers;
 
 import javax.annotation.Nullable;
@@ -19,7 +18,7 @@ import java.awt.*;
  *
  * The using screen must add this as a child
  * and call the following method from its respective method:
- * * {@link #extractWidgetRenderState(GuiGraphicsExtractor, int, int, float)}
+ * * {@link #extractWidgetRenderState(GuiGraphicsExtractor)}
  * * {@link #mouseDragged(MouseButtonEvent, double, double)} (@see ContainerScreenScrolling for an example)
  *
  * @author rubensworks
@@ -114,7 +113,7 @@ public class WidgetScrollBar extends AbstractWidget {
 
         if (this.isScrolling) {
             this.currentScroll = ((float)(mouse.y() - getY()) - 7.5F) / ((float)(yMax - getY()) - 15.0F);
-            this.currentScroll = Mth.clamp(this.currentScroll, 0.0F, 1.0F);
+            this.currentScroll = Math.clamp(this.currentScroll, 0.0F, 1.0F);
             scrollTo(this.currentScroll);
             return true;
         }
@@ -123,12 +122,12 @@ public class WidgetScrollBar extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         int scrollX = getX();
         int scrollMinY = getY();
         int scrollMaxY = scrollMinY + height;
         guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 this.needsScrollBars() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE,
                 scrollX,
                 scrollMinY + (int)((float)(scrollMaxY - scrollMinY - SCROLL_BUTTON_HEIGHT - 2) * this.currentScroll),
@@ -147,7 +146,7 @@ public class WidgetScrollBar extends AbstractWidget {
 
     public void scrollRelative(double step) {
         float scroll = (float)(this.currentScroll - step / getScrollStep());
-        scroll = Mth.clamp(scroll, 0.0F, 1.0F);
+        scroll = Math.clamp(scroll, 0.0F, 1.0F);
         scrollTo(scroll);
     }
 
@@ -165,7 +164,7 @@ public class WidgetScrollBar extends AbstractWidget {
 
     public void setFirstRow(int firstRow, boolean invokeCallback) {
         float scroll = ((float) firstRow) / getScrollStep();
-        scroll = Mth.clamp(scroll, 0.0F, 1.0F);
+        scroll = Math.clamp(scroll, 0.0F, 1.0F);
         scrollTo(scroll, invokeCallback);
     }
 

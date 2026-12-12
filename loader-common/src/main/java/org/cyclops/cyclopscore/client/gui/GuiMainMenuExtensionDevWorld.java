@@ -59,7 +59,7 @@ public class GuiMainMenuExtensionDevWorld {
                         // If shift is held, create a new world.
                         if (!Minecraft.getInstance().hasShiftDown()) {
                             LevelSummary devWorldSummary = null;
-                            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                             try {
                                 List<LevelSummary> levelList = mc.getLevelSource().loadLevelSummaries(mc.getLevelSource().findLevelCandidates())
                                         .exceptionally((p_233202_) -> {

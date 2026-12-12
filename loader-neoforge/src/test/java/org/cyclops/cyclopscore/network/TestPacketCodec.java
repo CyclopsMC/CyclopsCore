@@ -6,6 +6,7 @@ import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
@@ -162,7 +163,7 @@ public class TestPacketCodec {
         packet1.b = mapB;
         DoubleMapPacketCodec packet2 = new DoubleMapPacketCodec();
 
-        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), null, null);
+        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), (RegistryAccess) null);
         packet1.encode(buffer);
         packet2.decode(buffer);
 
@@ -267,7 +268,7 @@ public class TestPacketCodec {
     @Test
     public void testListSizeTooLarge() {
         assertThrows(DecoderException.class, () -> {
-            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), null, null);
+            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), (RegistryAccess) null);
             buffer.writeInt(300000000);
             buffer.writeUtf("__noclass");
             new ListPacketCodec().decode(buffer);
@@ -277,7 +278,7 @@ public class TestPacketCodec {
     @Test
     public void testListSizeNegative() {
         assertThrows(DecoderException.class, () -> {
-            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), null, null);
+            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), (RegistryAccess) null);
             buffer.writeInt(-1);
             buffer.writeUtf("__noclass");
             new ListPacketCodec().decode(buffer);
@@ -287,7 +288,7 @@ public class TestPacketCodec {
     @Test
     public void testListTooManyNullsNoClass() {
         assertThrows(DecoderException.class, () -> {
-            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), null, null);
+            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), (RegistryAccess) null);
             buffer.writeInt(PacketCodecs.MAX_LIST_NULL_ELEMENTS + 1);
             buffer.writeUtf("__noclass");
             new ListPacketCodec().decode(buffer);
@@ -297,7 +298,7 @@ public class TestPacketCodec {
     @Test
     public void testListTooManyNullsBeforeIndex() {
         assertThrows(DecoderException.class, () -> {
-            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), null, null);
+            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), (RegistryAccess) null);
             buffer.writeInt(PacketCodecs.MAX_LIST_NULL_ELEMENTS + 10);
             buffer.writeUtf(String.class.getName());
             buffer.writeInt(PacketCodecs.MAX_LIST_NULL_ELEMENTS + 1);
@@ -310,7 +311,7 @@ public class TestPacketCodec {
     @Test
     public void testListIndexOutOfBounds() {
         assertThrows(DecoderException.class, () -> {
-            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), null, null);
+            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), (RegistryAccess) null);
             buffer.writeInt(2);
             buffer.writeUtf(String.class.getName());
             buffer.writeInt(5);
@@ -323,7 +324,7 @@ public class TestPacketCodec {
     @Test
     public void testListIndexDecreasing() {
         assertThrows(DecoderException.class, () -> {
-            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), null, null);
+            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), (RegistryAccess) null);
             buffer.writeInt(3);
             buffer.writeUtf(String.class.getName());
             buffer.writeInt(1);
@@ -338,7 +339,7 @@ public class TestPacketCodec {
     @Test
     public void testListUnknownClass() {
         assertThrows(DecoderException.class, () -> {
-            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), null, null);
+            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), (RegistryAccess) null);
             buffer.writeInt(1);
             buffer.writeUtf("org.cyclops.cyclopscore.DoesNotExist");
             buffer.writeInt(0);
@@ -349,7 +350,7 @@ public class TestPacketCodec {
 
     @Test
     public void testListClassWithoutCodecIsNotInitialized() {
-        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), null, null);
+        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), (RegistryAccess) null);
         buffer.writeInt(1);
         buffer.writeUtf("org.cyclops.cyclopscore.network.TestPacketCodec$ClassWithInitializer");
         buffer.writeInt(0);
@@ -366,7 +367,7 @@ public class TestPacketCodec {
     @Test
     public void testMapSizeTooLarge() {
         assertThrows(DecoderException.class, () -> {
-            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), null, null);
+            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), (RegistryAccess) null);
             buffer.writeInt(Integer.MAX_VALUE);
             buffer.writeUtf(String.class.getName());
             buffer.writeUtf(String.class.getName());
@@ -377,7 +378,7 @@ public class TestPacketCodec {
     @Test
     public void testMapUnknownClass() {
         assertThrows(DecoderException.class, () -> {
-            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), null, null);
+            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), (RegistryAccess) null);
             buffer.writeInt(1);
             buffer.writeUtf("org.cyclops.cyclopscore.DoesNotExist");
             buffer.writeUtf(String.class.getName());
@@ -416,7 +417,7 @@ public class TestPacketCodec {
     }
 
     protected static <T extends PacketCodec> void encodeDecode(T packetIn, T packetOut) {
-        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), null, null);
+        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), (RegistryAccess) null);
         packetIn.encode(buffer);
         packetOut.decode(buffer);
     }

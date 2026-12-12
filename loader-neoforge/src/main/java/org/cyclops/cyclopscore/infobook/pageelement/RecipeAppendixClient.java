@@ -117,7 +117,7 @@ public abstract class RecipeAppendixClient<S extends RecipeAppendix<?>> extends 
         if(mx >= x && my >= y && mx <= x + RecipeAppendix.SLOT_SIZE && my <= y + RecipeAppendix.SLOT_SIZE && !fluidStack.isEmpty() ) {
             List<FormattedCharSequence> lines = Lists.newArrayList();
             lines.add(fluidStack.getHoverName().copy()
-                    .withColor(TextColor.fromLegacyFormat(fluidStack.getFluid().getFluidType().getRarity(fluidStack).color()).getValue())
+                    .withColor(TextColor.fromLegacyFormat(fluidStack.getFluid().getRarity().color()).getValue())
                     .getVisualOrderText());
             lines.add(FormattedCharSequence.forward(
                     fluidStack.getAmount() + " mB",
@@ -185,7 +185,9 @@ public abstract class RecipeAppendixClient<S extends RecipeAppendix<?>> extends 
         protected abstract String getTranslationKey(E element);
 
         @Override
-        public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        public void extractContents(GuiGraphicsExtractor guiGraphics) {
+            int mouseX = guiGraphics.mouseX();
+            int mouseY = guiGraphics.mouseY();
             if(isVisible() && isHover(mouseX, mouseY)) {
                 gui.drawOuterBorder(guiGraphics, getX(), getY(), 16, 16, 0.392f, 0.392f, 0.6f, 0.9f);
             }
@@ -229,7 +231,7 @@ public abstract class RecipeAppendixClient<S extends RecipeAppendix<?>> extends 
 
         @Override
         protected String getTranslationKey(FluidStack element) {
-            return element.getFluidType().getDescriptionId(element);
+            return element.getDescriptionId();
         }
 
         @Override

@@ -2,7 +2,7 @@ package org.cyclops.cyclopscore.helper;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
@@ -49,7 +49,7 @@ public class GuiHelpersNeoForge extends GuiHelpersCommon implements IGuiHelpersN
                     color = ARGB.colorFromFloat(1, 1F, 1F, 1F);
                 }
 
-                gui.blitSprite(RenderPipelines.GUI_TEXTURED, icon, x, y - textureHeight - verticalOffset + height, width, textureHeight, color);
+                gui.blitSprite(GuiPipeline.TEXTURED, icon, x, y - textureHeight - verticalOffset + height, width, textureHeight, color);
 
                 verticalOffset = verticalOffset + 16;
             }
@@ -71,7 +71,7 @@ public class GuiHelpersNeoForge extends GuiHelpersCommon implements IGuiHelpersN
                                          Identifier textureOverlay, int overlayTextureX, int overlayTextureY) {
         renderFluidTank(gui, fluidStack, capacity, x, y, width, height);
         if (fluidStack != null && capacity > 0) {
-            gui.blit(RenderPipelines.GUI_TEXTURED, textureOverlay, x, y, overlayTextureX, overlayTextureY, width, height, 256, 256);
+            gui.blit(GuiPipeline.TEXTURED, textureOverlay, x, y, overlayTextureX, overlayTextureY, width, height, 256, 256);
         }
     }
 

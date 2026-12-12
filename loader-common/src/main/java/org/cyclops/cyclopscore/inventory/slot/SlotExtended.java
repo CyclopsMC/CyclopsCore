@@ -18,8 +18,8 @@ public class SlotExtended extends Slot {
 
     private boolean adjustable = true;
 
-    public SlotExtended(Container inventoryIn, int index, int x, int y) {
-        super(inventoryIn, index, x, y);
+    public SlotExtended(Container inventoryIn, int index, int x, int y, Section section) {
+        super(inventoryIn, index, x, y, section);
     }
 
     @Override

@@ -20,10 +20,11 @@ public class SlotSingleIngredient extends SlotExtended {
      * @param index      The index of this slot.
      * @param x          X coordinate.
      * @param y          Y coordinate.
+     * @param section The slot section.
      * @param ingredient The ingredient to accept.
      */
-    public SlotSingleIngredient(Container inventory, int index, int x, int y, Ingredient ingredient) {
-        super(inventory, index, x, y);
+    public SlotSingleIngredient(Container inventory, int index, int x, int y, Section section, Ingredient ingredient) {
+        super(inventory, index, x, y, section);
         this.ingredient = ingredient;
     }
 

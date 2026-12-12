@@ -1,6 +1,7 @@
 package org.cyclops.cyclopscore.init;
 
 import com.google.common.collect.Lists;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
@@ -61,6 +62,7 @@ public abstract class ModBaseForge<T extends ModBaseForge<T>> extends ModBaseCom
         FMLLoadCompleteEvent.getBus(getModBusGroup()).addListener(this::loadComplete);
         if (getModHelpers().getMinecraftHelpers().isClientSide()) {
             FMLClientSetupEvent.getBus(getModBusGroup()).addListener(this::setupClient);
+            RegisterEvent.getBus(getModBusGroup()).addListener(this::onRegisterBlockEntityRenderers);
         }
         RegisterCommandsEvent.BUS.addListener(this::onRegisterCommands);
         ServerStartingEvent.BUS.addListener(this::onServerStarting);
@@ -143,9 +145,6 @@ public abstract class ModBaseForge<T extends ModBaseForge<T>> extends ModBaseCom
         if(proxy != null) {
             proxy.registerEventHooks();
             proxy.registerTickHandlers();
-            if (getModHelpers().getMinecraftHelpers().isClientSide()) {
-                proxy.registerRenderers();
-            }
             proxy.registerPackets(getPacketHandler());
             getPacketHandler().init();
         }
@@ -156,10 +155,14 @@ public abstract class ModBaseForge<T extends ModBaseForge<T>> extends ModBaseCom
      * @param event The setup event.
      */
     protected void setupClient(FMLClientSetupEvent event) {
-        // Register proxy things
-        ICommonProxyCommon proxy = getProxy();
-        if(proxy != null) {
-            proxy.registerRenderers();
+    }
+
+    protected void onRegisterBlockEntityRenderers(RegisterEvent event) {
+        if (event.getRegistryKey().equals(ClientRegistries.BLOCK_ENTITY_RENDERER)) {
+            ICommonProxyCommon proxy = getProxy();
+            if (proxy != null) {
+                proxy.registerRenderers();
+            }
         }
     }
 

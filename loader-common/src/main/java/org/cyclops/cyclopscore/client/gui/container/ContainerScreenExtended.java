@@ -2,14 +2,16 @@ package org.cyclops.cyclopscore.client.gui.container;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.inventory.Slot;
 import org.cyclops.cyclopscore.helper.CyclopsCoreInstance;
 import org.cyclops.cyclopscore.helper.IModHelpers;
 import org.cyclops.cyclopscore.inventory.IValueNotifiable;
@@ -60,12 +62,26 @@ public abstract class ContainerScreenExtended<T extends ContainerExtended> exten
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        this.drawCurrentScreen(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        this.updateSlotWidgetPositions();
+        this.drawCurrentScreen(guiGraphics);
     }
 
-    protected void drawCurrentScreen(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    protected void drawCurrentScreen(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
+    }
+
+    /**
+     * Slot widgets are only positioned upon creation, so this makes sure they follow slots that moved afterwards.
+     */
+    protected void updateSlotWidgetPositions() {
+        for (GuiEventListener child : this.children()) {
+            if (child instanceof SlotGroup slotGroup) {
+                for (SlotWidget slotWidget : slotGroup.children()) {
+                    slotWidget.setPosition(slotWidget.slot().x + this.leftPos - 1, slotWidget.slot().y + this.topPos - 1);
+                }
+            }
+        }
     }
 
     protected int getBaseXSize() {
@@ -77,17 +93,11 @@ public abstract class ContainerScreenExtended<T extends ContainerExtended> exten
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float f) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, f);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, getGuiTexture(), leftPos + offsetX, topPos + offsetY, 0, 0, imageWidth - 2 * offsetX, imageHeight - 2 * offsetY, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
+        guiGraphics.blit(GuiPipeline.TEXTURED, getGuiTexture(), leftPos + offsetX, topPos + offsetY, 0, 0, imageWidth - 2 * offsetX, imageHeight - 2 * offsetY, 256, 256);
     }
 
-
-    @Override
-    public boolean isHovering(Slot slotIn, double mouseX, double mouseY) {
-        return this.isHovering(slotIn.x - 1, slotIn.y - 1,
-                18, 18, mouseX, mouseY);
-    }
 
     @Override
     public boolean isHovering(int left, int top, int right, int bottom, double pointX, double pointY) {

@@ -2,8 +2,6 @@ package org.cyclops.cyclopscore.client.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -16,7 +14,7 @@ import net.minecraft.world.level.material.FluidState;
  */
 public class ParticleDropColored extends SingleQuadParticle {
 
-    public static final SingleQuadParticle.Layer LAYER = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, RenderPipelines.TRANSLUCENT_PARTICLE);
+    public static final SingleQuadParticle.Layer LAYER = SingleQuadParticle.Layer.TRANSLUCENT;
 
     /**
      * The height of the current bob

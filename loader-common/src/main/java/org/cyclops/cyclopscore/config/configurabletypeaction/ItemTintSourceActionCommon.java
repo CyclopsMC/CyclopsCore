@@ -2,7 +2,7 @@ package org.cyclops.cyclopscore.config.configurabletypeaction;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.color.item.ItemTintSource;
-import net.minecraft.client.color.item.ItemTintSources;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import org.cyclops.cyclopscore.config.ConfigHandlerCommon;
 import org.cyclops.cyclopscore.config.extendedconfig.ItemConfigCommon;
 import org.cyclops.cyclopscore.config.extendedconfig.ItemTintSourceConfigCommon;
@@ -19,7 +19,7 @@ public class ItemTintSourceActionCommon<T extends ItemTintSource, M extends IMod
     public void onRegistriesFilled(ItemTintSourceConfigCommon<T, M> eConfig) {
         super.onRegistriesFilled(eConfig);
         if (eConfig.getMod().getModHelpers().getMinecraftHelpers().isClientSide()) {
-            ItemTintSources.ID_MAPPER.put(ConfigHandlerCommon.getConfigId(eConfig), eConfig.getInstance());
+            eConfig.getMod().getConfigHandler().registerToRegistry(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, ConfigHandlerCommon.getConfigId(eConfig), eConfig::getInstance);
         }
     }
 }
