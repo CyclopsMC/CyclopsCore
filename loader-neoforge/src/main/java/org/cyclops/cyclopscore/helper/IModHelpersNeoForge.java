@@ -12,6 +12,9 @@ public interface IModHelpersNeoForge extends IModHelpers {
         return (IModHelpersNeoForge) CyclopsCoreInstance.MOD.getModHelpers();
     }
 
+    @Override
+    public IMinecraftHelpersNeoForge getMinecraftHelpers();
+
     public ICapabilityHelpersNeoForge getCapabilityHelpers();
 
     public IFluidHelpersNeoForge getFluidHelpers();

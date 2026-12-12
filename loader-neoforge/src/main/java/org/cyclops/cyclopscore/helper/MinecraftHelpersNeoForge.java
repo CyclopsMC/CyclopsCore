@@ -30,7 +30,7 @@ import java.util.function.Supplier;
 /**
  * @author rubensworks
  */
-public class MinecraftHelpersNeoForge extends MinecraftHelpersCommon implements IMinecraftHelpers {
+public class MinecraftHelpersNeoForge extends MinecraftHelpersCommon implements IMinecraftHelpersNeoForge {
 
     @Override
     public boolean isDevEnvironment() {
@@ -65,6 +65,11 @@ public class MinecraftHelpersNeoForge extends MinecraftHelpersCommon implements 
 
     @Override
     public void openMenu(ServerPlayer player, MenuProvider containerSupplier, Consumer<FriendlyByteBuf> extraDataWriter) {
+        openMenuRegistryFriendly(player, containerSupplier, extraDataWriter::accept);
+    }
+
+    @Override
+    public void openMenuRegistryFriendly(ServerPlayer player, MenuProvider containerSupplier, Consumer<RegistryFriendlyByteBuf> extraDataWriter) {
         player.openMenu(new MenuProvider() {
             @Override
             public Component getDisplayName() {
