@@ -27,6 +27,7 @@ public abstract class ClientProxyComponentCommon extends CommonProxyComponentCom
     private final CommonProxyComponentCommon commonProxyComponent;
     protected final Map<BlockEntityType, BlockEntityRendererProvider> blockEntityRenderers = Maps.newHashMap();
     private final KeyMapping.Category mainKeyCategory;
+    private boolean renderersRegistered = false;
 
     public ClientProxyComponentCommon(CommonProxyComponentCommon commonProxyComponent) {
         this.commonProxyComponent = commonProxyComponent;
@@ -48,11 +49,15 @@ public abstract class ClientProxyComponentCommon extends CommonProxyComponentCom
 
     @Override
     public <T extends BlockEntity, S extends BlockEntityRenderState> void registerRenderer(BlockEntityType<? extends T> blockEntityType, BlockEntityRendererProvider<T, S> rendererFactory) {
+        if (renderersRegistered) {
+            throw new IllegalStateException(String.format("Attempted to register a renderer for block entity type %s after renderers were registered. Call registerRenderer from ExtendedConfig#onRegistryRegistered instead.", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntityType)));
+        }
         blockEntityRenderers.put(blockEntityType, rendererFactory);
     }
 
     @Override
     public void registerRenderers() {
+        renderersRegistered = true;
         // Special BlockEntity renderers
         for (Map.Entry<BlockEntityType, BlockEntityRendererProvider> entry : blockEntityRenderers.entrySet()) {
             Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Objects.requireNonNull(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entry.getKey())), entry.getValue());
