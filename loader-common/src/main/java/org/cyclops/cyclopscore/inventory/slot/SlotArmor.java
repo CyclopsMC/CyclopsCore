@@ -31,7 +31,7 @@ public class SlotArmor extends Slot {
      */
     public SlotArmor(Container inventory, int index, int x,
                      int y, Player player, EquipmentSlot armorType) {
-        super(inventory, index, x, y);
+        super(inventory, index, x, y, Section.EQUIPMENT);
         this.armorType = armorType;
         this.player = player;
     }

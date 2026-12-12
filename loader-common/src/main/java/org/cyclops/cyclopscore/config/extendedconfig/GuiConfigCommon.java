@@ -1,10 +1,11 @@
 package org.cyclops.cyclopscore.config.extendedconfig;
 
-import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import org.cyclops.cyclopscore.config.ConfigHandlerCommon;
 import org.cyclops.cyclopscore.config.ConfigurableTypeCommon;
 import org.cyclops.cyclopscore.init.IModBase;
 
@@ -49,7 +50,7 @@ public abstract class GuiConfigCommon<T extends AbstractContainerMenu, M extends
         super.onRegistryRegistered();
 
         if (getMod().getModHelpers().getMinecraftHelpers().isClientSide()) {
-            MenuScreens.register(getInstance(), getScreenFactoryProvider().getScreenFactory());
+            getMod().getConfigHandler().registerToRegistry(BuiltInClientRegistries.MENU_SCREEN, ConfigHandlerCommon.getConfigId(this), () -> getScreenFactoryProvider().getScreenFactory());
         }
     }
 }

@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -393,7 +394,7 @@ public class InfoBookParser {
      * @return The valid ingredient.
      */
     public static Ingredient createOptionalIngredientFromIngredient(Element ingredientNode) {
-        return invalidAppendixExceptionThrowableOr(() -> createIngredientFromIngredient(ingredientNode), Ingredient.of());
+        return invalidAppendixExceptionThrowableOr(() -> createIngredientFromIngredient(ingredientNode), Ingredient.of(new ItemLike[0]));
     }
 
     /**

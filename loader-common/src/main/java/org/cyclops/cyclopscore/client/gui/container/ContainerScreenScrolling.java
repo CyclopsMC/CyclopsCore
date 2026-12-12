@@ -3,6 +3,7 @@ package org.cyclops.cyclopscore.client.gui.container;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -17,6 +18,7 @@ import org.cyclops.cyclopscore.client.gui.component.input.WidgetTextFieldExtende
 import org.cyclops.cyclopscore.inventory.container.ScrollingInventoryContainer;
 
 import java.awt.*;
+import java.util.ArrayList;
 
 /**
  * Gui for an inventory container that has a scrollbar and search field.
@@ -28,6 +30,7 @@ public abstract class ContainerScreenScrolling<T extends ScrollingInventoryConta
 
     private WidgetTextFieldExtended searchField = null;
     private WidgetScrollBar scrollbar = null;
+    private int subsetSlotsFirstElement = -1;
 
     public ContainerScreenScrolling(T container, Inventory playerInventory, Component title) {
         super(container, playerInventory, title);
@@ -109,21 +112,32 @@ public abstract class ContainerScreenScrolling<T extends ScrollingInventoryConta
     }
 
     @Override
-    protected void drawCurrentScreen(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void updateSlotWidgets() {
         if (isSubsetRenderSlots()) {
-            // Temporarily swap slot list, to avoid rendering all slots (which would include the hidden ones)
-            NonNullList<Slot> oldSlots = this.container.slots;
+            // Only create widgets for the visible slots, as the hidden ones would otherwise all be rendered
+            this.subsetSlotsFirstElement = getMenu().getFirstElement();
+            NonNullList<Slot> slots = this.container.slots;
             int startIndex = getMenu().getFirstElement();
-            NonNullList<Slot> newSlots = NonNullList.create();
-            newSlots.addAll(oldSlots.subList(startIndex, Math.min(oldSlots.size(), startIndex
+            ArrayList<Slot> visibleSlots = new ArrayList<>();
+            visibleSlots.addAll(slots.subList(Math.min(slots.size(), startIndex), Math.min(slots.size(), startIndex
                     + (getMenu().getPageSize() * getMenu().getColumns()))));
-            newSlots.addAll(oldSlots.subList(getMenu().getUnfilteredItemCount(), oldSlots.size()));
-            this.container.slots = newSlots;
-            super.drawCurrentScreen(guiGraphics, mouseX, mouseY, partialTicks);
-            this.container.slots = oldSlots;
+            visibleSlots.addAll(slots.subList(getMenu().getUnfilteredItemCount(), slots.size()));
+            ArrayList<SlotWidget> widgets = new ArrayList<>();
+            for (Slot slot : visibleSlots) {
+                widgets.add(new SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, SlotWidget.defaultTooltip(this.minecraft)));
+            }
+            this.setSlotWidgets(widgets);
         } else {
-            super.drawCurrentScreen(guiGraphics, mouseX, mouseY, partialTicks);
+            super.updateSlotWidgets();
         }
+    }
+
+    @Override
+    protected void drawCurrentScreen(GuiGraphicsExtractor guiGraphics) {
+        if (isSubsetRenderSlots() && this.subsetSlotsFirstElement != getMenu().getFirstElement()) {
+            this.updateSlotWidgets();
+        }
+        super.drawCurrentScreen(guiGraphics);
     }
 
     /**
@@ -134,10 +148,10 @@ public abstract class ContainerScreenScrolling<T extends ScrollingInventoryConta
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
-        if(isSearchEnabled()) this.searchField.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-        this.scrollbar.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
+        if(isSearchEnabled()) this.searchField.extractRenderState(guiGraphics);
+        this.scrollbar.extractWidgetRenderState(guiGraphics);
     }
 
     @Override

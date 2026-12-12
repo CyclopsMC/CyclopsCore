@@ -2,10 +2,14 @@ package org.cyclops.cyclopscore.helper;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
@@ -61,7 +65,28 @@ public class MinecraftHelpersNeoForge extends MinecraftHelpersCommon implements 
 
     @Override
     public void openMenu(ServerPlayer player, MenuProvider containerSupplier, Consumer<FriendlyByteBuf> extraDataWriter) {
-        player.openMenu(containerSupplier, extraDataWriter::accept);
+        player.openMenu(new MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return containerSupplier.getDisplayName();
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+                return containerSupplier.createMenu(containerId, inventory, player);
+            }
+
+            @Override
+            public boolean shouldTriggerClientSideContainerClosingOnOpen() {
+                return containerSupplier.shouldTriggerClientSideContainerClosingOnOpen();
+            }
+
+            @Override
+            public void writeClientSideData(ServerPlayer player, AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+                containerSupplier.writeClientSideData(player, menu, buffer);
+                extraDataWriter.accept(buffer);
+            }
+        });
     }
 
     @Override

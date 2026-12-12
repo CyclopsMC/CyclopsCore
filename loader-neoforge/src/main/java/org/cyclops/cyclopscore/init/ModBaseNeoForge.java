@@ -3,6 +3,7 @@ package org.cyclops.cyclopscore.init;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -99,6 +100,7 @@ public abstract class ModBaseNeoForge<T extends ModBaseNeoForge<T>> extends ModB
         getModEventBus().addListener(this::registerGameTests);
         if (getModHelpers().getMinecraftHelpers().isClientSide()) {
             getModEventBus().addListener(this::setupClient);
+            getModEventBus().addListener(this::onRegisterBlockEntityRenderers);
             getModEventBus().addListener(this::onRegisterKeyMappings);
         }
         NeoForge.EVENT_BUS.addListener(this::onServerStarting);
@@ -268,10 +270,14 @@ public abstract class ModBaseNeoForge<T extends ModBaseNeoForge<T>> extends ModB
      * @param event The setup event.
      */
     protected void setupClient(FMLClientSetupEvent event) {
-        // Register proxy things
-        ICommonProxy proxy = getProxy();
-        if (proxy != null) {
-            proxy.registerRenderers();
+    }
+
+    protected void onRegisterBlockEntityRenderers(RegisterEvent event) {
+        if (event.getRegistryKey().equals(ClientRegistries.BLOCK_ENTITY_RENDERER)) {
+            ICommonProxy proxy = getProxy();
+            if (proxy != null) {
+                proxy.registerRenderers();
+            }
         }
     }
 

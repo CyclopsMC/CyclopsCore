@@ -29,6 +29,7 @@ public interface ICommonProxyCommon {
 
     /**
      * Register renderers.
+     * This is called while the client block entity renderer registry can be modified.
      */
     public void registerRenderers();
 

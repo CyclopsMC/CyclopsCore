@@ -2,9 +2,11 @@ package org.cyclops.cyclopscore.proxy;
 
 import com.google.common.collect.Maps;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -12,6 +14,7 @@ import org.apache.logging.log4j.Level;
 import org.cyclops.cyclopscore.network.IPacketHandler;
 
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Base proxy for the client side.
@@ -52,7 +55,7 @@ public abstract class ClientProxyComponentCommon extends CommonProxyComponentCom
     public void registerRenderers() {
         // Special BlockEntity renderers
         for (Map.Entry<BlockEntityType, BlockEntityRendererProvider> entry : blockEntityRenderers.entrySet()) {
-            BlockEntityRenderers.register(entry.getKey(), entry.getValue());
+            Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Objects.requireNonNull(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entry.getKey())), entry.getValue());
             getMod().getLoggerHelper().log(Level.TRACE, String.format("Registered %s special renderer %s", entry.getKey(), entry.getValue()));
         }
     }

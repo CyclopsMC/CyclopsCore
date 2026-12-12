@@ -1,8 +1,8 @@
 package org.cyclops.cyclopscore.modcompat.forgeconfig;
 
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
-import fuzs.forgeconfigapiport.fabric.api.v5.ModConfigEvents;
-import net.neoforged.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v6.ModConfigEvents;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.apache.logging.log4j.Level;
 import org.cyclops.cyclopscore.config.ConfigHandlerFabric;
@@ -47,10 +47,10 @@ public class ConfigHandlerFabricHandler {
 
         // Pass config builder to all configurables
         for (ExtendedConfigCommon<?, ?, ?> eConfig : this.configHandler.getConfigurables()) {
-            ModConfigSpec.Builder configBuilder = configBuilders.get(ModConfig.Type.COMMON);
+            ModConfigSpec.Builder configBuilder = configBuilders.get(ModConfig.Type.LOCAL);
             if (configBuilder == null) {
                 configBuilder = new ModConfigSpec.Builder();
-                configBuilders.put(ModConfig.Type.COMMON, configBuilder);
+                configBuilders.put(ModConfig.Type.LOCAL, configBuilder);
             }
             this.configHandler.addCategory(eConfig.getConfigurableType().getCategory());
 
@@ -122,14 +122,14 @@ public class ConfigHandlerFabricHandler {
 
     public static ModConfig.Type modConfigLocationToType(ModConfigLocation modConfigLocation) {
         switch (modConfigLocation) {
-            case COMMON -> {
-                return ModConfig.Type.COMMON;
+            case LOCAL -> {
+                return ModConfig.Type.LOCAL;
             }
             case CLIENT -> {
                 return ModConfig.Type.CLIENT;
             }
-            case SERVER -> {
-                return ModConfig.Type.SERVER;
+            case SYNCED -> {
+                return ModConfig.Type.SYNCED;
             }
             case STARTUP -> {
                 throw new UnsupportedOperationException("Startup is not supported yet.");

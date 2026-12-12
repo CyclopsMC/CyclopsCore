@@ -1,11 +1,13 @@
 package org.cyclops.cyclopscore.config;
 
 import net.minecraft.core.Registry;
+import net.minecraft.resources.Identifier;
 import org.cyclops.cyclopscore.config.extendedconfig.ExtendedConfigRegistry;
 import org.cyclops.cyclopscore.init.IModBase;
 
 import javax.annotation.Nullable;
 import java.util.concurrent.Callable;
+import java.util.function.Supplier;
 
 /**
  * @author rubensworks
@@ -25,5 +27,10 @@ public class ConfigHandlerFabric extends ConfigHandlerCommon {
                 throw new RuntimeException(e);
             }
         }
+    }
+
+    @Override
+    public <V> void registerToRegistry(Registry<? super V> registry, Identifier id, Supplier<? extends V> value) {
+        Registry.register(registry, id, value.get());
     }
 }

@@ -54,7 +54,7 @@ public class ButtonText extends ButtonExtended {
         int color = ARGB.opaque(0xe0e0e0);
         if (!active) {
             color = ARGB.opaque(0xffa0a0a0);
-        } else if (isHoveredOrFocused()) {
+        } else if (isHighlighted()) {
             color = ARGB.opaque(0xffffa0);
         }
 

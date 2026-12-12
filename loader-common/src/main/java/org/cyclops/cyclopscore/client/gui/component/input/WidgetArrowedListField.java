@@ -78,16 +78,16 @@ public class WidgetArrowedListField<E> extends WidgetTextFieldExtended {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         int offsetX = 0;
         if(arrows) {
-            arrowLeft.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
-            arrowRight.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            arrowLeft.extractRenderState(guiGraphics);
+            arrowRight.extractRenderState(guiGraphics);
             offsetX = arrowLeft.getWidth();
             setX(getX() + offsetX + 1);
             width -= offsetX * 2;
         }
-        super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        super.extractWidgetRenderState(guiGraphics);
         if(arrows) {
             setX(getX() - (offsetX + 1));
             width += offsetX * 2;

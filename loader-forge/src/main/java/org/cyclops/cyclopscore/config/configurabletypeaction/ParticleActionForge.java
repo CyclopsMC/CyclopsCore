@@ -1,7 +1,7 @@
 package org.cyclops.cyclopscore.config.configurabletypeaction;
 
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+import net.minecraftforge.registries.RegisterEvent;
 import org.cyclops.cyclopscore.config.extendedconfig.ParticleConfigCommon;
 import org.cyclops.cyclopscore.init.ModBaseForge;
 
@@ -15,7 +15,7 @@ public class ParticleActionForge<T extends ParticleOptions, M extends ModBaseFor
         super.onRegisterModInit(eConfig);
 
         if (eConfig.getMod().getModHelpers().getMinecraftHelpers().isClientSide()) {
-            RegisterParticleProvidersEvent.BUS.addListener((RegisterParticleProvidersEvent event) -> ParticleActionForgeClient.handleClientSideRegistration(eConfig, event));
+            RegisterEvent.getBus(eConfig.getMod().getModBusGroup()).addListener((RegisterEvent event) -> ParticleActionForgeClient.handleClientSideRegistration(eConfig, event));
         }
     }
 

@@ -16,9 +16,10 @@ public class SlotRemoveOnly extends SlotExtended {
      * @param index The index the slot is at.
      * @param x The X coordinate for the slot to render at.
      * @param y The Y coordinate for the slot to render at.
+     * @param section The slot section.
      */
-    public SlotRemoveOnly(Container inventory, int index, int x, int y) {
-        super(inventory, index, x, y);
+    public SlotRemoveOnly(Container inventory, int index, int x, int y, Section section) {
+        super(inventory, index, x, y, section);
     }
 
     @Override

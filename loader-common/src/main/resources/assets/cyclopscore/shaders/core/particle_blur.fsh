@@ -30,14 +30,14 @@ vec4 box_blur(vec2 BlurDir) {
     return blurred / (actualRadius + 0.5);
 }
 
-vec4 calculateFinalColor(vec4 color) {
+vec4 calculateFinalColor(vec4 color, vec4 blur) {
+    color = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor) * blur;
+
     #ifdef OIT_ACCUMULATE
     color = sampleColorForAccumulation(color);
-    vec4 fogColor = vec4(FogColor.rgb * color.a, FogColor.a);
-    #else
-    vec4 fogColor = FogColor;
     #endif
-    return apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, fogColor);
+
+    return color;
 }
 
 // This is a combination of vanilla's core/particle.fsh and post/box_blur.fsh and post/entity_outline_box_blur.fsh
@@ -46,10 +46,11 @@ void main() {
     if (color.a < 0.1) {
         discard;
     }
-    #ifdef OIT_ALPHA_ONLY
-    executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
-    #else
     // We apply box blur in 2 passes: horizontal and vertical
-    fragColor = calculateFinalColor(color) * box_blur(vec2(1.0, 0.0)) * box_blur(vec2(0.0, 1.0));
+    vec4 blur = box_blur(vec2(1.0, 0.0)) * box_blur(vec2(0.0, 1.0));
+    #ifdef OIT_ALPHA_ONLY
+    executeAlphaOnlyPhase(gl_FragCoord.z, color.a * blur.a);
+    #else
+    fragColor = calculateFinalColor(color, blur);
     #endif
 }

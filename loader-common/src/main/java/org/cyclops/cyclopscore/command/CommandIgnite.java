@@ -1,11 +1,12 @@
 package org.cyclops.cyclopscore.command;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
@@ -28,7 +29,7 @@ public class CommandIgnite implements Command<CommandSourceStack> {
     @Override
     public int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         Collection<? extends Entity> entities = EntityArgument.getEntities(context, "targets");
-        int duration = this.durationParam ? IntegerArgumentType.getInteger(context, "duration") : 2;
+        int duration = this.durationParam ? IntegerArgument.getInteger(context, "duration") : 2;
         for (Entity entity : entities) {
             entity.setRemainingFireTicks(duration);
             context.getSource().getPlayerOrException().sendSystemMessage(Component.translatable(
@@ -39,10 +40,10 @@ public class CommandIgnite implements Command<CommandSourceStack> {
 
     public static LiteralArgumentBuilder<CommandSourceStack> make() {
         return Commands.literal("ignite")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("targets", EntityArgument.entities())
                         .executes(new CommandIgnite(false))
-                        .then(Commands.argument("duration", IntegerArgumentType.integer())
+                        .then(Commands.argument("duration", IntegerArgument.integer())
                                 .executes(new CommandIgnite(true))));
     }
 

@@ -1,13 +1,13 @@
 package org.cyclops.cyclopscore.command.argument;
 
 import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import org.cyclops.cyclopscore.command.CommandDebug;
 import org.cyclops.cyclopscore.network.PacketCodec;
@@ -19,9 +19,10 @@ import java.util.concurrent.CompletableFuture;
  * Argument type for debug packets.
  * @author rubensworks
  */
-public class ArgumentTypeDebugPacket implements ArgumentType<PacketCodec> {
+public class ArgumentTypeDebugPacket implements SerializableArgument.ContextFree<PacketCodec> {
 
     public static final ArgumentTypeDebugPacket INSTANCE = new ArgumentTypeDebugPacket();
+    public static final SerializableArgument.Type<ArgumentTypeDebugPacket> TYPE = SerializableArgument.singletonType(INSTANCE);
 
     private ArgumentTypeDebugPacket() {
 
@@ -37,12 +38,17 @@ public class ArgumentTypeDebugPacket implements ArgumentType<PacketCodec> {
     }
 
     @Override
+    public SerializableArgument.Type<ArgumentTypeDebugPacket> type() {
+        return TYPE;
+    }
+
+    @Override
     public Collection<String> getExamples() {
         return CommandDebug.PACKETS.keySet();
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(CommandDebug.PACKETS.keySet(), builder);
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+        return SuggestionContext.suggest(CommandDebug.PACKETS.keySet(), builder);
     }
 }

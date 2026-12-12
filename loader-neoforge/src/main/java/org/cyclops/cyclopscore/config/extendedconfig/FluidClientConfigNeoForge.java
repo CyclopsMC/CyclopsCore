@@ -47,14 +47,13 @@ public class FluidClientConfigNeoForge {
 
     public void onRegisterFluidModels(RegisterFluidModelsEvent event) {
         event.register(
+                fluidConfig.getInstance(),
                 new FluidModel.Unbaked(
                         new Material(getIconLocationStill()),
                         new Material(getIconLocationFlow()),
                         getOverlay(),
                         getTintSource()
-                ),
-                fluidConfig.getSourceFluid(),
-                fluidConfig.getFlowingFluid());
+                ));
     }
 
 }

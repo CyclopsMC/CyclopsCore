@@ -34,7 +34,7 @@ public class ButtonCheckbox extends Button {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         if(visible) {
             // Determine image
             int i = 0;

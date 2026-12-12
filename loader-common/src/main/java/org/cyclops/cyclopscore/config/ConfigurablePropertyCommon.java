@@ -66,5 +66,5 @@ public @interface ConfigurablePropertyCommon {
     /**
      * @return The location of this config property.
      */
-    ModConfigLocation configLocation() default ModConfigLocation.COMMON;
+    ModConfigLocation configLocation() default ModConfigLocation.LOCAL;
 }

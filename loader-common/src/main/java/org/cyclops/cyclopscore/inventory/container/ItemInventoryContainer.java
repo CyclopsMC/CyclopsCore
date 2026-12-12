@@ -80,8 +80,8 @@ public abstract class ItemInventoryContainer<I extends Item> extends ContainerEx
     }
 
     @Override
-    protected Slot createNewSlot(Container inventory, int index, int x, int y) {
-        return new Slot(inventory, index, x, y) {
+    protected Slot createNewSlot(Container inventory, int index, int x, int y, Slot.Section section) {
+        return new Slot(inventory, index, x, y, section) {
 
             @Override
             public boolean mayPickup(Player player) {

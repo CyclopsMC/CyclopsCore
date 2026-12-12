@@ -1,8 +1,6 @@
 package org.cyclops.cyclopscore.config.extendedconfig;
 
-import com.mojang.brigadier.arguments.ArgumentType;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.cyclops.cyclopscore.config.ConfigurableTypeCommon;
@@ -11,20 +9,14 @@ import org.cyclops.cyclopscore.init.IModBase;
 /**
  * Config for argument types.
  * @author rubensworks
+ * @param <A> The argument type
  * @param <M> The mod type
  * @see ExtendedConfigCommon
  */
-public class ArgumentTypeConfigCommon<A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>, M extends IModBase> extends ExtendedConfigRegistry<ArgumentTypeConfigCommon<A, T, M>, ArgumentTypeInfo<A, T>, M> {
+public class ArgumentTypeConfigCommon<A extends SerializableArgument<?>, M extends IModBase> extends ExtendedConfigRegistry<ArgumentTypeConfigCommon<A, M>, SerializableArgument.Type<A>, M> {
 
-    private final Class<A> infoClass;
-
-    public ArgumentTypeConfigCommon(M mod, String namedId, ArgumentTypeInfo<A, T> info, Class<A> infoClass) {
-        super(mod, namedId, eConfig -> info);
-        this.infoClass = infoClass;
-    }
-
-    public Class<A> getInfoClass() {
-        return infoClass;
+    public ArgumentTypeConfigCommon(M mod, String namedId, SerializableArgument.Type<A> type) {
+        super(mod, namedId, eConfig -> type);
     }
 
     @Override
@@ -44,13 +36,7 @@ public class ArgumentTypeConfigCommon<A extends ArgumentType<?>, T extends Argum
     }
 
     @Override
-    public Registry<? super ArgumentTypeInfo<A, T>> getRegistry() {
+    public Registry<? super SerializableArgument.Type<A>> getRegistry() {
         return BuiltInRegistries.COMMAND_ARGUMENT_TYPE;
-    }
-
-    @Override
-    public void onRegistryRegistered() {
-        super.onRegistryRegistered();
-        ArgumentTypeInfos.BY_CLASS.put(this.getInfoClass(), this.getInstance());
     }
 }

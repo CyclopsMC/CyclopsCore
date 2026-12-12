@@ -21,7 +21,7 @@ public class StreamCodecConsumerHack<B extends FriendlyByteBuf> implements Strea
         // Store a copy of the buffer for later use
         // A copy is needed, as the packet handler will otherwise complain that not all bytes were read.
         FriendlyByteBuf bufferCopy = buffer instanceof RegistryFriendlyByteBuf registryFriendlyByteBuf ?
-                new RegistryFriendlyByteBuf(buffer.duplicate(), registryFriendlyByteBuf.registryAccess()) :
+                new RegistryFriendlyByteBuf(buffer.duplicate(), registryFriendlyByteBuf.registries(), registryFriendlyByteBuf.ids()) :
                 new FriendlyByteBuf(buffer.duplicate());
         bufferCopy.retain();
         this.setBuffer(bufferCopy);

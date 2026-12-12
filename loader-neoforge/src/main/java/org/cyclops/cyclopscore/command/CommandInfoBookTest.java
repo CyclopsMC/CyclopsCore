@@ -5,6 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
@@ -35,14 +36,14 @@ public class CommandInfoBookTest implements Command<CommandSourceStack> {
             public AbstractContainerMenu createMenu(int id, Inventory playerInventory, Player player) {
                 return new ContainerInfoBookTest(id, playerInventory);
             }
-        }, (packetBuffer) -> {});
+        });
 
         return 0;
     }
 
     public static LiteralArgumentBuilder<CommandSourceStack> make() {
         return Commands.literal("infobooktest")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes(new CommandInfoBookTest());
     }
 

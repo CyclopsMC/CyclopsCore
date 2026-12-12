@@ -234,11 +234,11 @@ public class InfoSection {
         Map<Character, Boolean> activeFlags = Maps.newHashMap();
         Character activeColor = null;
         for (FormattedText textLine : textLines) {
-            String textLineRaw = textLine.getString();
+            String textLineRaw = textLine.getString(Integer.MAX_VALUE);
 
             // Clear the Style formatting, and instead prepend the currently active raw string-based formatting codes.
             Character finalActiveColor = activeColor;
-            Optional<FormattedText> textLineUnformatted = textLine.visit((style, string) -> {
+            Optional<FormattedText> textLineUnformatted = textLine.visitUnbounded((style, string) -> {
                 if (!activeFlags.isEmpty()) {
                     string = activeFlags.keySet().stream().map(character -> "§" + character).collect(Collectors.joining()) + string;
                 }

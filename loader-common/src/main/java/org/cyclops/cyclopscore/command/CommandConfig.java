@@ -1,12 +1,13 @@
 package org.cyclops.cyclopscore.command;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import org.cyclops.cyclopscore.command.argument.ArgumentTypeConfigProperty;
 import org.cyclops.cyclopscore.config.ConfigurablePropertyData;
@@ -49,10 +50,10 @@ public class CommandConfig implements Command<CommandSourceStack> {
 
     public static LiteralArgumentBuilder<CommandSourceStack> make(IModBase mod) {
         return Commands.literal("config")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.argument("property", new ArgumentTypeConfigProperty(mod))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                .then(Commands.argument("property", ArgumentTypeConfigProperty.property(mod))
                         .executes(new CommandConfig(mod, false))
-                        .then(Commands.argument("value", StringArgumentType.string())
+                        .then(Commands.argument("value", StringArgument.string())
                                 .executes(new CommandConfig(mod, true))));
     }
 

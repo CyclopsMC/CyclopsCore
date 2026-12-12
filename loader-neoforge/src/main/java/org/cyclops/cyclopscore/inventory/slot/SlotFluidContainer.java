@@ -21,8 +21,8 @@ public class SlotFluidContainer extends Slot {
     @Nullable
     private final Fluid fluid;
 
-    public SlotFluidContainer(Container inventory, int index, int x, int y, @Nullable Fluid fluid) {
-        super(inventory, index, x, y);
+    public SlotFluidContainer(Container inventory, int index, int x, int y, Section section, @Nullable Fluid fluid) {
+        super(inventory, index, x, y, section);
         this.fluid = fluid;
     }
 

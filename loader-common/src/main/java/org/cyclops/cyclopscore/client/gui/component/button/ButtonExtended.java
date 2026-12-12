@@ -3,7 +3,7 @@ package org.cyclops.cyclopscore.client.gui.component.button;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -38,7 +38,7 @@ public abstract class ButtonExtended extends Button {
         int i = 1;
         if (!this.active) {
             i = 0;
-        } else if (this.isHoveredOrFocused()) {
+        } else if (this.isHighlighted()) {
             i = 2;
         }
 
@@ -49,7 +49,7 @@ public abstract class ButtonExtended extends Button {
         int i = 1;
         if (!this.active) {
             i = 0;
-        } else if (this.isHoveredOrFocused()) {
+        } else if (this.isHighlighted()) {
             i = 2;
         }
 
@@ -57,12 +57,14 @@ public abstract class ButtonExtended extends Button {
     }
 
     protected void drawBackground(GuiGraphicsExtractor guiGraphics) {
-        Identifier resourceLocation = SPRITES.get(this.active, this.isHoveredOrFocused());
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, getX(), getY(), getWidth(), getHeight());
+        Identifier resourceLocation = SPRITES.get(this.active, this.isHighlighted());
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, resourceLocation, getX(), getY(), getWidth(), getHeight());
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         if(visible) {
             if(background) {
                 drawBackground(guiGraphics);

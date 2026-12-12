@@ -20,10 +20,11 @@ public class SlotSingleItem extends SlotExtended {
      * @param index     The index of this slot.
      * @param x         X coordinate.
      * @param y         Y coordinate.
+     * @param section The slot section.
      * @param item      The item to accept.
      */
-    public SlotSingleItem(Container inventory, int index, int x, int y, Item item) {
-        super(inventory, index, x, y);
+    public SlotSingleItem(Container inventory, int index, int x, int y, Section section, Item item) {
+        super(inventory, index, x, y, section);
         this.itemAllowed = item;
     }
 
