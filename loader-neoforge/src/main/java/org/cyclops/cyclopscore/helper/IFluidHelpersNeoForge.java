@@ -131,4 +131,11 @@ public interface IFluidHelpersNeoForge {
      */
     public FluidStack move(ResourceHandler<FluidResource> source, ResourceHandler<FluidResource> destination, int maxAmount, @org.jetbrains.annotations.Nullable Player player, boolean emptySound, boolean simulate);
 
+    /**
+     * Get the temperature of a fluid, as defined by the NeoForge fluid temperatures data map.
+     * @param fluid A fluid.
+     * @return The temperature in Kelvin, defaulting to that of water.
+     */
+    public int getTemperature(Fluid fluid);
+
 }

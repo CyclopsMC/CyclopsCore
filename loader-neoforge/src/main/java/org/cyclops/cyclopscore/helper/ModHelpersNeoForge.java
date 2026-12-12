@@ -7,7 +7,7 @@ public class ModHelpersNeoForge extends ModHelpersCommon implements IModHelpersN
 
     public static final ModHelpersNeoForge INSTANCE = new ModHelpersNeoForge();
 
-    private IMinecraftHelpers minecraftHelpers;
+    private IMinecraftHelpersNeoForge minecraftHelpers;
     private IMinecraftClientHelpers minecraftClientHelpers;
     private IItemStackHelpers itemStackHelpers;
     private ICapabilityHelpersNeoForge capabilityHelpers;
@@ -40,7 +40,7 @@ public class ModHelpersNeoForge extends ModHelpersCommon implements IModHelpersN
     }
 
     @Override
-    public IMinecraftHelpers getMinecraftHelpers() {
+    public IMinecraftHelpersNeoForge getMinecraftHelpers() {
         return this.minecraftHelpers;
     }
 

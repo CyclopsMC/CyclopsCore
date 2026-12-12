@@ -12,6 +12,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.registries.datamaps.builtin.FluidTemperature;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
@@ -206,4 +208,11 @@ public class FluidHelpersNeoForge implements IFluidHelpersNeoForge {
             return movedStack;
         }
     }
+
+    @Override
+    public int getTemperature(Fluid fluid) {
+        FluidTemperature temperature = fluid.builtInRegistryHolder().getData(NeoForgeDataMaps.FLUID_TEMPERATURES);
+        return temperature != null ? temperature.kelvin() : FluidTemperature.WATER_TEMPERATURE;
+    }
+
 }
