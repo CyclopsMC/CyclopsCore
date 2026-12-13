@@ -1,8 +1,14 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.31.7"></a>
+## [26.1.2-1.31.7](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.6...26.1.2-1.31.7) - 2026-12-13 14:07:55
+
+### Fixed
+* Fix lines above blur particle edges (#271), Closes CyclopsMC/EverlastingAbilities#337
+
 <a name="26.1.2-1.31.6"></a>
-## [26.1.2-1.31.6](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.5...26.1.2-1.31.6) - 2026-11-21 13:32:12
+## [26.1.2-1.31.6](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.5...26.1.2-1.31.6) - 2026-11-21 13:32:12 +0100
 
 ### Fixed
 * Fix crash in AE2 clients when crafting items using WorldStorage (#264), Closes CyclopsMC/IntegratedDynamics#1793
