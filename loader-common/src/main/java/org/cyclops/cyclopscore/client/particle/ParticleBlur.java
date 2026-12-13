@@ -117,6 +117,27 @@ public class ParticleBlur extends TextureSheetParticle {
         return quadSize;
     }
 
+    // UVs are inset by half a texel, as linear filtering would otherwise bleed in neighbouring (or wrapped) atlas texels.
+    @Override
+    protected float getU0() {
+        return this.sprite.getU(0.5F / this.sprite.contents().width());
+    }
+
+    @Override
+    protected float getU1() {
+        return this.sprite.getU(1F - 0.5F / this.sprite.contents().width());
+    }
+
+    @Override
+    protected float getV0() {
+        return this.sprite.getV(0.5F / this.sprite.contents().height());
+    }
+
+    @Override
+    protected float getV1() {
+        return this.sprite.getV(1F - 0.5F / this.sprite.contents().height());
+    }
+
     public static class RenderType implements ParticleRenderType {
 
         boolean lastBlur;
