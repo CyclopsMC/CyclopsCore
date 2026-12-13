@@ -131,4 +131,25 @@ public class ParticleBlur extends SingleQuadParticle {
         quadSize = originalScale * agescale * 0.5F;
         return quadSize;
     }
+
+    // UVs are inset by half a texel, to avoid sampling neighbouring atlas texels at the particle's edges.
+    @Override
+    protected float getU0() {
+        return this.sprite.getU(0.5F / this.sprite.contents().width());
+    }
+
+    @Override
+    protected float getU1() {
+        return this.sprite.getU(1F - 0.5F / this.sprite.contents().width());
+    }
+
+    @Override
+    protected float getV0() {
+        return this.sprite.getV(0.5F / this.sprite.contents().height());
+    }
+
+    @Override
+    protected float getV1() {
+        return this.sprite.getV(1F - 0.5F / this.sprite.contents().height());
+    }
 }
