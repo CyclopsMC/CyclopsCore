@@ -1,8 +1,14 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.30.3"></a>
+## [1.21.1-1.30.3](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.2...1.21.1-1.30.3) - 2026-12-13 14:03:28
+
+### Fixed
+* Fix lines above blur particle edges (#271), Closes CyclopsMC/EverlastingAbilities#337
+
 <a name="1.21.1-1.30.2"></a>
-## [1.21.1-1.30.2](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.1...1.21.1-1.30.2) - 2026-11-15 09:57:56
+## [1.21.1-1.30.2](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.1...1.21.1-1.30.2) - 2026-11-15 09:57:56 +0100
 
 ### Fixed
 * Fix loot registry corruption when mods load in parallel (#263)
