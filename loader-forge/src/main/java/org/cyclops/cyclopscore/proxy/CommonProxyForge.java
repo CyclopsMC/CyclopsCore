@@ -1,6 +1,6 @@
 package org.cyclops.cyclopscore.proxy;
 
-import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import org.cyclops.cyclopscore.CyclopsCoreForge;
 import org.cyclops.cyclopscore.event.LecternInfoBookHandlerForge;
@@ -28,7 +28,9 @@ public class CommonProxyForge extends CommonProxyComponentForge {
     public void registerEventHooks() {
         super.registerEventHooks();
 
-        MinecraftForge.EVENT_BUS.register(new PlayerRingOfFireForge());
+        PlayerRingOfFireForge playerRingOfFire = new PlayerRingOfFireForge();
+        PlayerEvent.PlayerLoggedInEvent.BUS.addListener(playerRingOfFire::onLoggedIn);
+        PlayerEvent.PlayerRespawnEvent.BUS.addListener(playerRingOfFire::onRespawn);
         PlayerInteractEvent.RightClickBlock.BUS.addListener(LecternInfoBookHandlerForge::onRightClickLectern);
     }
 
