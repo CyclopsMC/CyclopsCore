@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.cyclops.cyclopscore.inventory.PlayerExtendedInventoryIterator;
 
 import java.util.Random;
@@ -18,6 +19,7 @@ import java.util.Random;
 public abstract class ItemStackHelpersCommon implements IItemStackHelpers {
 
     private static final Random RANDOM = new Random();
+    private static final double MAX_THROW_DISTANCE = 32;
 
     @Override
     public void spawnItemStack(Level world, BlockPos pos, ItemStack itemStack) {
@@ -62,12 +64,13 @@ public abstract class ItemStackHelpersCommon implements IItemStackHelpers {
             double zo = (double)(world.getRandom().nextFloat() * f) + (double)(1.0F - f) * 0.5D;
             ItemEntity entityitem = new ItemEntity(world, (double)pos.getX() + xo, (double)pos.getY() + yo, (double)pos.getZ() + zo, stack);
 
-            double d0 = 8.0D;
-            double d1 = (player.getX() - entityitem.getX()) / d0;
-            double d2 = (player.getY() + (double)player.getEyeHeight() - entityitem.getY()) / d0;
-            double d3 = (player.getZ() - entityitem.getZ()) / d0;
-
-            entityitem.setDeltaMovement(entityitem.getDeltaMovement().add(d1, d2, d3));
+            Vec3 delta = player.getEyePosition().subtract(entityitem.position());
+            if (delta.lengthSqr() > MAX_THROW_DISTANCE * MAX_THROW_DISTANCE) {
+                // Too far to throw, e.g. when pos is in another coordinate space than the player, so drop at the player.
+                entityitem.setPos(player.getX(), player.getY(), player.getZ());
+            } else {
+                entityitem.setDeltaMovement(entityitem.getDeltaMovement().add(delta.scale(1 / 8D)));
+            }
             entityitem.setNoPickUpDelay();
             world.addFreshEntity(entityitem);
         }

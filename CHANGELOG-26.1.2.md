@@ -1,8 +1,15 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.31.8"></a>
+## [26.1.2-1.31.8](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.7...26.1.2-1.31.8) - 2026-12-16 09:48:44
+
+### Fixed
+* Fix items thrown to players from far-away positions being lost (#273)
+  This is fixes issues with Create Aeronautics.
+
 <a name="26.1.2-1.31.7"></a>
-## [26.1.2-1.31.7](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.6...26.1.2-1.31.7) - 2026-12-13 14:07:55
+## [26.1.2-1.31.7](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.6...26.1.2-1.31.7) - 2026-12-13 14:07:55 +0100
 
 ### Fixed
 * Fix lines above blur particle edges (#271), Closes CyclopsMC/EverlastingAbilities#337

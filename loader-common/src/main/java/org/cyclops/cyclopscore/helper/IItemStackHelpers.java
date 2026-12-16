@@ -31,6 +31,7 @@ public interface IItemStackHelpers {
 
     /**
      * Spawn an entity in the direction of a player without setting a pickup delay.
+     * If the position is far away from the player, the entity is spawned at the player instead.
      * @param world The world
      * @param pos The position to spawn an
      * @param stack The stack to spawn
