@@ -6,7 +6,8 @@
   "mixins": [
     "MixinGameTestHooks",
     "MixinNetworkRegistry",
-    "MixinPacketDistributor"
+    "MixinPacketDistributor",
+    "MixinServerMain"
   ],
   "client": [
     "MixinBufferBuilder"
