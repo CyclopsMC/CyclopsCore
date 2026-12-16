@@ -1,0 +1,5 @@
+As always, don't forget to backup your world before updating!
+
+Fixes:
+* Fix items thrown to players from far-away positions being lost (#273)
+  This is fixes issues with Create Aeronautics.
