@@ -1,8 +1,15 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.30.4"></a>
+## [1.21.1-1.30.4](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.3...1.21.1-1.30.4) - 2026-12-16 09:46:26
+
+### Fixed
+* Fix items thrown to players from far-away positions being lost (#273)
+  This is fixes issues with Create Aeronautics.
+
 <a name="1.21.1-1.30.3"></a>
-## [1.21.1-1.30.3](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.2...1.21.1-1.30.3) - 2026-12-13 14:03:28
+## [1.21.1-1.30.3](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.2...1.21.1-1.30.3) - 2026-12-13 14:03:28 +0100
 
 ### Fixed
 * Fix lines above blur particle edges (#271), Closes CyclopsMC/EverlastingAbilities#337
