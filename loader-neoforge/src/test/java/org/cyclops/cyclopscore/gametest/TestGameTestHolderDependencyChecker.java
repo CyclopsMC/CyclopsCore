@@ -38,6 +38,13 @@ public class TestGameTestHolderDependencyChecker {
     }
 
     @Test
+    public void testIsCyclopsClass() {
+        assertThat(GameTestHolderDependencyChecker.isCyclopsClass("org/cyclops/integratedterminals/gametest/GameTestsX"), is(true));
+        assertThat(GameTestHolderDependencyChecker.isCyclopsClass("com/example/addon/gametest/GameTestsX"), is(false));
+        assertThat(GameTestHolderDependencyChecker.isCyclopsClass("org/cyclopsaddon/gametest/GameTestsX"), is(false));
+    }
+
+    @Test
     public void testCollectRequiredMods() {
         Map<String, Collection<String>> dependencies = Map.of(
                 "a", List.of("b"),

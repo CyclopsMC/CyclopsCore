@@ -11,7 +11,6 @@ import net.neoforged.neoforge.gametest.GameTestHooks;
 import net.neoforged.neoforgespi.language.IModFileInfo;
 import net.neoforged.neoforgespi.language.IModInfo;
 import net.neoforged.neoforgespi.language.ModFileScanData;
-import org.cyclops.cyclopscore.Reference;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Type;
@@ -37,7 +36,7 @@ import java.util.stream.Collectors;
  * Makes the game test server fail if a {@link GameTestHolder} class references a mod that is not a required dependency.
  * NeoForge loads all such classes in every dev environment, so they crash dev environments without that mod.
  * Such classes should instead be registered via {@link RegisterGameTestsEvent} from a mod compat initializer.
- * This only checks mods that depend on CyclopsCore and that have their game test namespace explicitly enabled.
+ * This only checks holders of CyclopsMC mods (in the org.cyclops package) whose game test namespace is explicitly enabled.
  * @author rubensworks
  */
 public class GameTestHolderDependencyChecker {
@@ -52,10 +51,7 @@ public class GameTestHolderDependencyChecker {
         Function<String, Collection<String>> classOwners = getClassOwners();
         for (String modId : getEnabledNamespaces()) {
             if (ModList.get().isLoaded(modId)) {
-                Set<String> allowedMods = getRequiredModsClosure(modId);
-                if (allowedMods.contains(Reference.MOD_ID)) {
-                    violations.addAll(findViolations(modId, getHolderReferences(modId), classOwners, allowedMods));
-                }
+                violations.addAll(findViolations(modId, getHolderReferences(modId), classOwners, getRequiredModsClosure(modId)));
             }
         }
         if (!violations.isEmpty()) {
@@ -95,8 +91,8 @@ public class GameTestHolderDependencyChecker {
         Type holderType = Type.getType(GameTestHolder.class);
         Map<String, Set<String>> holderReferences = new TreeMap<>();
         for (ModFileScanData.AnnotationData annotation : modFileInfo.getFile().getScanResult().getAnnotations()) {
-            if (annotation.annotationType().equals(holderType)) {
-                String holder = annotation.clazz().getInternalName();
+            String holder = annotation.clazz().getInternalName();
+            if (annotation.annotationType().equals(holderType) && isCyclopsClass(holder)) {
                 try {
                     byte[] bytes = Files.readAllBytes(modFileInfo.getFile().findResource(holder + ".class"));
                     holderReferences.put(holder, collectReferencedClasses(bytes));
@@ -120,6 +116,14 @@ public class GameTestHolderDependencyChecker {
             }
         }
         return className -> owners.getOrDefault(className, List.of());
+    }
+
+    /**
+     * @param internalName The internal name of a class.
+     * @return If the class belongs to a CyclopsMC mod.
+     */
+    public static boolean isCyclopsClass(String internalName) {
+        return internalName.startsWith("org/cyclops/");
     }
 
     /**
