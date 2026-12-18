@@ -2,11 +2,11 @@ package org.cyclops.cyclopscore.inventory;
 
 import com.google.common.collect.Iterators;
 import net.minecraft.core.Holder;
-import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.cyclops.cyclopscore.helper.RegistryTestHelpers;
 import org.junit.jupiter.api.Test;
 
 import static org.cyclops.cyclopscore.helper.CyclopsMatchers.isIterator;
@@ -21,7 +21,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 public class TestIndexedInventory {
 
     static {
-        ((MappedRegistry) BuiltInRegistries.ITEM).unfreeze(true);
+        RegistryTestHelpers.unfreeze(BuiltInRegistries.ITEM);
     }
 
     private static final Item ITEM1 = new ItemDummy();

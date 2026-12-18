@@ -1,7 +1,6 @@
 package org.cyclops.cyclopscore.helper;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,7 +29,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 public class TestItemStackHelpersHashCode {
 
     static {
-        ((MappedRegistry) BuiltInRegistries.ITEM).unfreeze(true);
+        RegistryTestHelpers.unfreeze(BuiltInRegistries.ITEM);
     }
 
     private static final Item ITEM1 = new ItemDummy();
