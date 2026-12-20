@@ -63,7 +63,9 @@ public class IngredientCollectionDiffHelpers {
                 Map.Entry<T, Long> entry = quantitativeIterator.next();
                 long count = entry.getValue() == null ? 0 : entry.getValue();
                 if (count < 0) {
-                    additions.add(ingredientComponent.getMatcher().withQuantity(entry.getKey(), -count));
+                    // Negating a saturated Long.MIN_VALUE would overflow
+                    long addition = count == Long.MIN_VALUE ? Long.MAX_VALUE : -count;
+                    additions.add(ingredientComponent.getMatcher().withQuantity(entry.getKey(), addition));
                 } else if (count > 0) {
                     deletions.add(ingredientComponent.getMatcher().withQuantity(entry.getKey(), count));
                 }
