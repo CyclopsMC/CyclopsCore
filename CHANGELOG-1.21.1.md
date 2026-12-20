@@ -1,8 +1,14 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.30.5"></a>
+## [1.21.1-1.30.5](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.4...1.21.1-1.30.5) - 2026-12-20 16:34:30
+
+### Fixed
+* Fix Long quantity overflow in collapsed ingredient collections (#277)
+
 <a name="1.21.1-1.30.4"></a>
-## [1.21.1-1.30.4](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.3...1.21.1-1.30.4) - 2026-12-16 09:46:26
+## [1.21.1-1.30.4](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.3...1.21.1-1.30.4) - 2026-12-16 09:46:26 +0100
 
 ### Fixed
 * Fix items thrown to players from far-away positions being lost (#273)
