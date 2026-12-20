@@ -21,8 +21,9 @@ public class GameTestsItemStackHelpers {
 
     @GameTest
     public void testSpawnItemStackToPlayerNearby(GameTestHelper helper) {
-        Player player = makePlayer(helper);
-        BlockPos pos = helper.absolutePos(new BlockPos(3, 1, 0));
+        // Spawn inside the test's chunk, the only one whose entities are loaded when the test starts.
+        Player player = makePlayer(helper, new Vec3(-2.5, 1, 0.5));
+        BlockPos pos = helper.absolutePos(new BlockPos(0, 1, 0));
 
         IModHelpers.get().getItemStackHelpers().spawnItemStackToPlayer(helper.getLevel(), pos, new ItemStack(Items.DIAMOND), player);
 
@@ -34,7 +35,7 @@ public class GameTestsItemStackHelpers {
 
     @GameTest
     public void testSpawnItemStackToPlayerFarAway(GameTestHelper helper) {
-        Player player = makePlayer(helper);
+        Player player = makePlayer(helper, new Vec3(0.5, 1, 0.5));
         BlockPos pos = player.blockPosition().offset(0, 0, 1000);
 
         IModHelpers.get().getItemStackHelpers().spawnItemStackToPlayer(helper.getLevel(), pos, new ItemStack(Items.EMERALD), player);
@@ -45,9 +46,9 @@ public class GameTestsItemStackHelpers {
         helper.succeed();
     }
 
-    private static Player makePlayer(GameTestHelper helper) {
+    private static Player makePlayer(GameTestHelper helper, Vec3 relativePos) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.setPos(helper.absoluteVec(new Vec3(0.5, 1, 0.5)));
+        player.setPos(helper.absoluteVec(relativePos));
         return player;
     }
 
