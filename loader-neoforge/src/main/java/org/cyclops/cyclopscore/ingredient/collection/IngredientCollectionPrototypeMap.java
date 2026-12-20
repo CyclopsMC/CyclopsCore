@@ -6,6 +6,7 @@ import org.cyclops.commoncapabilities.api.ingredient.IIngredientMatcher;
 import org.cyclops.commoncapabilities.api.ingredient.IngredientComponent;
 
 import javax.annotation.Nullable;
+import java.math.BigInteger;
 import java.util.Iterator;
 import java.util.Map;
 
@@ -21,6 +22,9 @@ import java.util.Map;
  * which means that even if an instance is not present,
  * it can still be removed, but it will result in a negative quantity.
  *
+ * Quantities that do not fit in a long are reported as {@link Long#MAX_VALUE} (or {@link Long#MIN_VALUE}),
+ * but are still tracked exactly, so that removing instances later on results in the correct quantity again.
+ *
  * @param <T> The instance type.
  * @param <M> The matching condition parameter.
  */
@@ -29,6 +33,9 @@ public class IngredientCollectionPrototypeMap<T, M> extends IngredientCollection
 
     private final IIngredientMapMutable<T, M, Long> ingredients;
     private final boolean negativeQuantities;
+    // Exact quantities of the prototypes that overflowed, for which the map above holds a saturated value
+    @Nullable
+    private IIngredientMapMutable<T, M, BigInteger> exactQuantities;
 
     public IngredientCollectionPrototypeMap(IngredientComponent<T, M> component) {
         this(component, false);
@@ -53,13 +60,21 @@ public class IngredientCollectionPrototypeMap<T, M> extends IngredientCollection
         IIngredientMatcher<T, M> matcher = getComponent().getMatcher();
         T prototype = getPrototype(instance);
         long quantity = matcher.getQuantity(instance);
-        // Computed in one call so the prototype is hashed once rather than once to read and once
-        // to write. Hashing a prototype is the dominant cost here for component-bearing instances.
-        ingredients.compute(prototype, (key, value) -> {
-            long existingValue = value == null ? 0 : value;
-            long newValue = Math.addExact(existingValue, quantity);
-            return newValue == 0 ? null : newValue;
-        });
+        if (!hasExactQuantity(prototype)) {
+            try {
+                // Computed in one call so the prototype is hashed once rather than once to read and once
+                // to write. Hashing a prototype is the dominant cost here for component-bearing instances.
+                ingredients.compute(prototype, (key, value) -> {
+                    long existingValue = value == null ? 0 : value;
+                    long newValue = Math.addExact(existingValue, quantity);
+                    return newValue == 0 ? null : newValue;
+                });
+                return true;
+            } catch (ArithmeticException e) {
+                // The map is left unchanged, so continue with exact quantities below
+            }
+        }
+        setExactQuantity(prototype, getExactQuantity(prototype).add(BigInteger.valueOf(quantity)));
         return true;
     }
 
@@ -68,19 +83,33 @@ public class IngredientCollectionPrototypeMap<T, M> extends IngredientCollection
         IIngredientMatcher<T, M> matcher = getComponent().getMatcher();
         T prototype = getPrototype(instance);
         long currentValue = matcher.getQuantity(instance);
-        boolean[] removed = new boolean[1];
-        ingredients.compute(prototype, (key, value) -> {
-            long existingValue = value == null ? 0 : value;
-            if (currentValue == existingValue) {
-                removed[0] = true;
-                return null;
-            } else if (currentValue < existingValue || isNegativeQuantities()) {
-                removed[0] = true;
-                return existingValue - currentValue;
+        if (!hasExactQuantity(prototype)) {
+            boolean[] removed = new boolean[1];
+            try {
+                ingredients.compute(prototype, (key, value) -> {
+                    long existingValue = value == null ? 0 : value;
+                    if (currentValue == existingValue) {
+                        removed[0] = true;
+                        return null;
+                    } else if (currentValue < existingValue || isNegativeQuantities()) {
+                        long newValue = Math.subtractExact(existingValue, currentValue);
+                        removed[0] = true;
+                        return newValue;
+                    }
+                    return value;
+                });
+                return removed[0];
+            } catch (ArithmeticException e) {
+                // The map is left unchanged, so continue with exact quantities below
             }
-            return value;
-        });
-        return removed[0];
+        }
+        BigInteger existingValue = getExactQuantity(prototype);
+        BigInteger value = BigInteger.valueOf(currentValue);
+        if (value.compareTo(existingValue) <= 0 || isNegativeQuantities()) {
+            setExactQuantity(prototype, existingValue.subtract(value));
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -119,6 +148,7 @@ public class IngredientCollectionPrototypeMap<T, M> extends IngredientCollection
     @Override
     public void clear() {
         ingredients.clear();
+        exactQuantities = null;
     }
 
     @Override
@@ -166,6 +196,9 @@ public class IngredientCollectionPrototypeMap<T, M> extends IngredientCollection
     @Override
     public void setQuantity(T instance, long quantity) {
         T prototype = getPrototype(instance);
+        if (exactQuantities != null) {
+            exactQuantities.remove(prototype);
+        }
         if (quantity != 0) {
             ingredients.put(prototype, quantity);
         } else {
@@ -184,6 +217,53 @@ public class IngredientCollectionPrototypeMap<T, M> extends IngredientCollection
      */
     public boolean isNegativeQuantities() {
         return negativeQuantities;
+    }
+
+    protected boolean hasExactQuantity(T prototype) {
+        return exactQuantities != null && !exactQuantities.isEmpty() && exactQuantities.containsKey(prototype);
+    }
+
+    protected BigInteger getExactQuantity(T prototype) {
+        Long value = ingredients.get(prototype);
+        long saturatedValue = value == null ? 0 : value;
+        if (exactQuantities != null) {
+            BigInteger exactValue = exactQuantities.get(prototype);
+            if (exactValue != null) {
+                if (saturatedValue == saturate(exactValue)) {
+                    return exactValue;
+                }
+                // The prototype was changed through the map directly, for example by an iterator
+                exactQuantities.remove(prototype);
+            }
+        }
+        return BigInteger.valueOf(saturatedValue);
+    }
+
+    protected void setExactQuantity(T prototype, BigInteger quantity) {
+        if (quantity.bitLength() < Long.SIZE) {
+            if (exactQuantities != null) {
+                exactQuantities.remove(prototype);
+            }
+            long value = quantity.longValue();
+            if (value == 0) {
+                ingredients.remove(prototype);
+            } else {
+                ingredients.put(prototype, value);
+            }
+        } else {
+            if (exactQuantities == null) {
+                exactQuantities = new IngredientHashMap<>(getComponent());
+            }
+            exactQuantities.put(prototype, quantity);
+            ingredients.put(prototype, saturate(quantity));
+        }
+    }
+
+    protected static long saturate(BigInteger quantity) {
+        if (quantity.bitLength() < Long.SIZE) {
+            return quantity.longValue();
+        }
+        return quantity.signum() > 0 ? Long.MAX_VALUE : Long.MIN_VALUE;
     }
 
     protected static class QuantityApplier<T, M> implements Function<Map.Entry<T, Long>, T> {
