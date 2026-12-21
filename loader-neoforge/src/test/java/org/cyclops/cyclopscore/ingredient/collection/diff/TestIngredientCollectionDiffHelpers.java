@@ -20,6 +20,7 @@ public class TestIngredientCollectionDiffHelpers {
 
     private static final IngredientComponent<Integer, Boolean> SIMP = IngredientComponentStubs.SIMPLE;
     private static final IngredientComponent<ComplexStack, Integer> COMP = IngredientComponentStubs.COMPLEX;
+    private static final IngredientComponent<Long, Boolean> LONG = IngredientComponentStubs.LONG;
 
     private static final ComplexStack CA01_ = new ComplexStack(ComplexStack.Group.A, 0, 1, null);
     private static final ComplexStack CA02_ = new ComplexStack(ComplexStack.Group.A, 0, 2, null);
@@ -85,6 +86,17 @@ public class TestIngredientCollectionDiffHelpers {
         assertThat(Sets.newHashSet(diff.getAdditions()), is(Sets.newHashSet(CA92B)));
         assertThat(Sets.newHashSet(diff.getDeletions()), is(Sets.newHashSet(CA01_, CB02_)));
         assertThat(diff.isCompletelyEmpty(), is(false));
+    }
+
+    @Test
+    public void testGetDiffAdditionsPastMaxSaturate() {
+        IngredientCollectionPrototypeMap<Long, Boolean> oldCache = new IngredientCollectionPrototypeMap<>(LONG, true);
+        IngredientCollectionPrototypeMap<Long, Boolean> newCache = new IngredientCollectionPrototypeMap<>(LONG, true);
+        IngredientCollectionDiff<Long, Boolean> diff = IngredientCollectionDiffHelpers.getDiff(
+                LONG, oldCache, newCache, Lists.newArrayList(Long.MAX_VALUE, 1000L).iterator());
+
+        assertThat(Lists.newArrayList(diff.getAdditions()), is(Lists.newArrayList(Long.MAX_VALUE)));
+        assertThat(Lists.newArrayList(diff.getDeletions()), is(Lists.newArrayList()));
     }
 
     @Test

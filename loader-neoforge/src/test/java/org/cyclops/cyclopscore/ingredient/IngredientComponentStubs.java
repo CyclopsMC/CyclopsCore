@@ -14,6 +14,13 @@ public class IngredientComponentStubs {
                             Integer.class, false, amount -> amount, true, true)
             )).setTranslationKey("recipecomponent.cyclopscore.simple");
 
+    public static IngredientComponent<Long, Boolean> LONG =
+            new IngredientComponent<>("cyclopscore:long", new IngredientMatcherLong(),
+                    new IngredientSerializerStub<>(), Lists.newArrayList(
+                    new IngredientComponentCategoryType<>(Identifier.parse("cyclopscore:long/amount"),
+                            Long.class, false, amount -> amount, true, true)
+            )).setTranslationKey("recipecomponent.cyclopscore.long");
+
     public static IngredientComponent<ComplexStack, Integer> COMPLEX =
             new IngredientComponent<>("cyclopscore:complex", new IngredientMatcherComplex(),
                     new IngredientSerializerStub<>(), Lists.newArrayList(
