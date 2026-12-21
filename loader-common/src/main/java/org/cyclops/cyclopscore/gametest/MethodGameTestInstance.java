@@ -55,8 +55,15 @@ public class MethodGameTestInstance extends GameTestInstance {
             Object instance = clazz.newInstance();
             Method method = clazz.getMethod(this.methodName, GameTestHelper.class);
             method.invoke(instance, gameTestHelper);
-        } catch (InvocationTargetException | IllegalAccessException | ClassNotFoundException | InstantiationException |
-                 NoSuchMethodException e) {
+        } catch (InvocationTargetException e) {
+            e.printStackTrace();
+            // Report the exception thrown by the test, as its wrapper has no message.
+            Throwable cause = e.getCause() != null ? e.getCause() : e;
+            if (cause instanceof GameTestException gameTestException) {
+                throw gameTestException;
+            }
+            throw new GameTestAssertException(Component.literal(cause.toString()), (int) gameTestHelper.getTick());
+        } catch (IllegalAccessException | ClassNotFoundException | InstantiationException | NoSuchMethodException e) {
             e.printStackTrace();
             String message = e.getMessage();
             if (message == null) {
