@@ -1,8 +1,14 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.31.9"></a>
+## [26.1.2-1.31.9](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.8...26.1.2-1.31.9) - 2026-12-21 12:24:42
+
+### Fixed
+* Fix Long quantity overflow in collapsed ingredient collections (#277)
+
 <a name="26.1.2-1.31.8"></a>
-## [26.1.2-1.31.8](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.7...26.1.2-1.31.8) - 2026-12-16 09:48:44
+## [26.1.2-1.31.8](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.7...26.1.2-1.31.8) - 2026-12-16 09:48:44 +0100
 
 ### Fixed
 * Fix items thrown to players from far-away positions being lost (#273)
