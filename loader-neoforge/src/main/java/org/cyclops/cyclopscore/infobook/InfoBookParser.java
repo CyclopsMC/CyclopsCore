@@ -2,7 +2,6 @@ package org.cyclops.cyclopscore.infobook;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -46,6 +45,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * XML parser which will generate the infobook.
@@ -53,13 +53,14 @@ import java.util.Set;
  */
 public class InfoBookParser {
 
-    private static final Map<String, IInfoSectionFactory> SECTION_FACTORIES = Maps.newHashMap();
-    private static final Map<String, IAppendixFactory> APPENDIX_FACTORIES = Maps.newHashMap();
-    private static final Set<String> IGNORED_APPENDIX_FACTORIES = Sets.newHashSet();
-    private static final Map<String, IAppendixListFactory> APPENDIX_LIST_FACTORIES = Maps.newHashMap();
-    private static final Map<String, IAppendixItemFactory> APPENDIX_RECIPELIST_FACTORIES = Maps.newHashMap();
-    private static final Map<String, IRewardFactory> REWARD_FACTORIES = Maps.newHashMap();
-    public static final Map<String, ISectionConditionHandler> RECIPE_CONDITION_HANDLERS = Maps.newHashMap();
+    // Concurrent, as mods register factories from parallel setup threads
+    private static final Map<String, IInfoSectionFactory> SECTION_FACTORIES = Maps.newConcurrentMap();
+    private static final Map<String, IAppendixFactory> APPENDIX_FACTORIES = Maps.newConcurrentMap();
+    private static final Set<String> IGNORED_APPENDIX_FACTORIES = ConcurrentHashMap.newKeySet();
+    private static final Map<String, IAppendixListFactory> APPENDIX_LIST_FACTORIES = Maps.newConcurrentMap();
+    private static final Map<String, IAppendixItemFactory> APPENDIX_RECIPELIST_FACTORIES = Maps.newConcurrentMap();
+    private static final Map<String, IRewardFactory> REWARD_FACTORIES = Maps.newConcurrentMap();
+    public static final Map<String, ISectionConditionHandler> RECIPE_CONDITION_HANDLERS = Maps.newConcurrentMap();
 
     static {
         // Infosection factories
