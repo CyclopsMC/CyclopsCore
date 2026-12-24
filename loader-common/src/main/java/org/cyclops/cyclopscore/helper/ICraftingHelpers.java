@@ -45,4 +45,20 @@ public interface ICraftingHelpers {
                                                                                                    C inventoryCrafting,
                                                                                                    Level world, boolean uniqueInventory);
 
+    /**
+     * Like {@link #findRecipeCached(RecipeType, RecipeInput, Level, boolean)}, but skipping special recipes,
+     * as their output is only known when assembled.
+     * @param recipeType The recipe type.
+     * @param inventoryCrafting The crafting inventory.
+     * @param world The world.
+     * @param uniqueInventory If inventoryCrafting is a unique instance that can be cached safely.
+     *                        Otherwise a deep copy will be taken.
+     * @return The optional recipe if one was found.
+     * @param <C> The inventory type.
+     * @param <T> The recipe type.
+     */
+    public <C extends RecipeInput, T extends Recipe<C>> Optional<RecipeHolder<T>> findNonSpecialRecipeCached(RecipeType<T> recipeType,
+                                                                                                             C inventoryCrafting,
+                                                                                                             Level world, boolean uniqueInventory);
+
 }

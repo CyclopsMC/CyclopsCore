@@ -27,6 +27,7 @@ import org.cyclops.cyclopscore.config.DeferredHolderCommon;
 import org.cyclops.cyclopscore.gametest.DeferredHolderCommonTest;
 import org.cyclops.cyclopscore.gametest.GameTestHelpersTest;
 import org.cyclops.cyclopscore.gametest.MinecraftHelpersTest;
+import org.cyclops.cyclopscore.gametest.GameTestsCraftingHelpers;
 import org.cyclops.cyclopscore.gametest.GameTestsItemStackHelpers;
 import org.cyclops.cyclopscore.gametest.MethodGameTestInstanceConfig;
 import org.cyclops.cyclopscore.gametest.StartupTestForge;
@@ -149,6 +150,6 @@ public class CyclopsCoreForge extends ModBaseForge<CyclopsCoreForge> {
 
     @Override
     public Class<?>[] getGameTestClasses() {
-        return new Class[]{ StartupTestForge.class, DeferredHolderCommonTest.class, GameTestHelpersTest.class, MinecraftHelpersTest.class, GameTestsItemStackHelpers.class };
+        return new Class[]{ StartupTestForge.class, DeferredHolderCommonTest.class, GameTestHelpersTest.class, MinecraftHelpersTest.class, GameTestsItemStackHelpers.class, GameTestsCraftingHelpers.class };
     }
 }
