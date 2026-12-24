@@ -1,8 +1,14 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.31.10"></a>
+## [26.1.2-1.31.10](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.9...26.1.2-1.31.10) - 2026-12-24 09:58:11
+
+### Fixed
+* Fix infobook factories getting lost during parallel mod setup (#281)
+
 <a name="26.1.2-1.31.9"></a>
-## [26.1.2-1.31.9](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.8...26.1.2-1.31.9) - 2026-12-21 12:24:42
+## [26.1.2-1.31.9](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.8...26.1.2-1.31.9) - 2026-12-21 12:24:42 +0100
 
 ### Fixed
 * Fix Long quantity overflow in collapsed ingredient collections (#277)
