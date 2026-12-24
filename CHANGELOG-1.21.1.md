@@ -1,8 +1,14 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.30.6"></a>
+## [1.21.1-1.30.6](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.5...1.21.1-1.30.6) - 2026-12-24 09:56:11
+
+### Fixed
+* Fix infobook factories getting lost during parallel mod setup (#281)
+
 <a name="1.21.1-1.30.5"></a>
-## [1.21.1-1.30.5](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.4...1.21.1-1.30.5) - 2026-12-20 16:34:30
+## [1.21.1-1.30.5](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.4...1.21.1-1.30.5) - 2026-12-20 16:34:30 +0100
 
 ### Fixed
 * Fix Long quantity overflow in collapsed ingredient collections (#277)
