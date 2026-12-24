@@ -41,6 +41,23 @@ public class CraftingHelpersCommon implements ICraftingHelpers {
                 }
             });
 
+    private final LoadingCache<Triple<RecipeType<?>, CacheableCraftingInventory, ResourceLocation>, Optional<RecipeHolder<? extends Recipe>>> CACHE_RECIPES_NON_SPECIAL = CacheBuilder.newBuilder()
+            .expireAfterWrite(1, TimeUnit.MINUTES)
+            .build(new CacheLoader<Triple<RecipeType<?>, CacheableCraftingInventory, ResourceLocation>, Optional<RecipeHolder<? extends Recipe>>>() {
+                @Override
+                public Optional<RecipeHolder<? extends Recipe>> load(Triple<RecipeType<?>, CacheableCraftingInventory, ResourceLocation> key) throws Exception {
+                    ServerLevel world = modHelpers.getMinecraftHelpers().getCurrentServer().getLevel(ResourceKey.create(Registries.DIMENSION, key.getRight()));
+                    RecipeInput input = key.getMiddle().getInventoryCrafting();
+                    if (input.isEmpty()) {
+                        return Optional.empty();
+                    }
+                    List<RecipeHolder<Recipe<RecipeInput>>> recipes = world.getRecipeManager().getAllRecipesFor((RecipeType) key.getLeft());
+                    return (Optional) recipes.stream()
+                            .filter(recipe -> !recipe.value().isSpecial() && recipe.value().matches(input, world))
+                            .findFirst();
+                }
+            });
+
     public CraftingHelpersCommon(IModHelpers modHelpers) {
         this.modHelpers = modHelpers;
     }
@@ -104,6 +121,14 @@ public class CraftingHelpersCommon implements ICraftingHelpers {
                                                                                                           C inventoryCrafting,
                                                                                                           Level world, boolean uniqueInventory) {
         return (Optional) CACHE_RECIPES.getUnchecked(Triple.of(recipeType,
+                new CacheableCraftingInventory(inventoryCrafting, !uniqueInventory), world.dimension().location()));
+    }
+
+    @Override
+    public <C extends RecipeInput, T extends Recipe<C>> Optional<RecipeHolder<T>> findNonSpecialRecipeCached(RecipeType<T> recipeType,
+                                                                                                             C inventoryCrafting,
+                                                                                                             Level world, boolean uniqueInventory) {
+        return (Optional) CACHE_RECIPES_NON_SPECIAL.getUnchecked(Triple.of(recipeType,
                 new CacheableCraftingInventory(inventoryCrafting, !uniqueInventory), world.dimension().location()));
     }
 
