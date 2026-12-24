@@ -20,6 +20,7 @@ import org.cyclops.cyclopscore.config.ConfigHandlerCommon;
 import org.cyclops.cyclopscore.gametest.DeferredHolderCommonTest;
 import org.cyclops.cyclopscore.gametest.GameTestHelpersTest;
 import org.cyclops.cyclopscore.gametest.MinecraftHelpersTest;
+import org.cyclops.cyclopscore.gametest.GameTestsCraftingHelpers;
 import org.cyclops.cyclopscore.gametest.GameTestsItemStackHelpers;
 import org.cyclops.cyclopscore.gametest.MethodGameTestInstanceConfig;
 import org.cyclops.cyclopscore.gametest.StartupTestFabric;
@@ -116,6 +117,6 @@ public class CyclopsCoreFabric extends ModBaseFabric<CyclopsCoreFabric> implemen
 
     @Override
     public Class<?>[] getGameTestClasses() {
-        return new Class[]{ StartupTestFabric.class, DeferredHolderCommonTest.class, GameTestHelpersTest.class, MinecraftHelpersTest.class, GameTestsItemStackHelpers.class };
+        return new Class[]{ StartupTestFabric.class, DeferredHolderCommonTest.class, GameTestHelpersTest.class, MinecraftHelpersTest.class, GameTestsItemStackHelpers.class, GameTestsCraftingHelpers.class };
     }
 }
