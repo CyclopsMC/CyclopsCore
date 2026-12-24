@@ -16,6 +16,7 @@ import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.lang3.tuple.Triple;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -36,6 +37,23 @@ public class CraftingHelpersCommon implements ICraftingHelpers {
                 public Optional<RecipeHolder<? extends Recipe>> load(Triple<RecipeType<?>, CacheableCraftingInventory, Identifier> key) throws Exception {
                     ServerLevel world = modHelpers.getMinecraftHelpers().getCurrentServer().getLevel(ResourceKey.create(Registries.DIMENSION, key.getRight()));
                     return world.recipeAccess().getRecipeFor((RecipeType) key.getLeft(), key.getMiddle().getInventoryCrafting(), world);
+                }
+            });
+
+    private final LoadingCache<Triple<RecipeType<?>, CacheableCraftingInventory, Identifier>, Optional<RecipeHolder<? extends Recipe>>> CACHE_RECIPES_NON_SPECIAL = CacheBuilder.newBuilder()
+            .expireAfterWrite(1, TimeUnit.MINUTES)
+            .build(new CacheLoader<Triple<RecipeType<?>, CacheableCraftingInventory, Identifier>, Optional<RecipeHolder<? extends Recipe>>>() {
+                @Override
+                public Optional<RecipeHolder<? extends Recipe>> load(Triple<RecipeType<?>, CacheableCraftingInventory, Identifier> key) throws Exception {
+                    ServerLevel world = modHelpers.getMinecraftHelpers().getCurrentServer().getLevel(ResourceKey.create(Registries.DIMENSION, key.getRight()));
+                    RecipeInput input = key.getMiddle().getInventoryCrafting();
+                    if (input.isEmpty()) {
+                        return Optional.empty();
+                    }
+                    Collection<RecipeHolder<Recipe<RecipeInput>>> recipes = world.recipeAccess().recipes.byType((RecipeType) key.getLeft());
+                    return (Optional) recipes.stream()
+                            .filter(recipe -> !recipe.value().isSpecial() && recipe.value().matches(input, world))
+                            .findFirst();
                 }
             });
 
@@ -94,6 +112,14 @@ public class CraftingHelpersCommon implements ICraftingHelpers {
                                                                                                           C inventoryCrafting,
                                                                                                           Level world, boolean uniqueInventory) {
         return (Optional) CACHE_RECIPES.getUnchecked(Triple.of(recipeType,
+                new CacheableCraftingInventory(inventoryCrafting, !uniqueInventory), world.dimension().identifier()));
+    }
+
+    @Override
+    public <C extends RecipeInput, T extends Recipe<C>> Optional<RecipeHolder<T>> findNonSpecialRecipeCached(RecipeType<T> recipeType,
+                                                                                                             C inventoryCrafting,
+                                                                                                             Level world, boolean uniqueInventory) {
+        return (Optional) CACHE_RECIPES_NON_SPECIAL.getUnchecked(Triple.of(recipeType,
                 new CacheableCraftingInventory(inventoryCrafting, !uniqueInventory), world.dimension().identifier()));
     }
 
