@@ -3,10 +3,13 @@ package org.cyclops.cyclopscore.infobook;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import net.minecraft.client.gui.Font;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.tuple.Pair;
 import org.cyclops.cyclopscore.helper.IModHelpers;
 import org.cyclops.cyclopscore.infobook.pageelement.SectionAppendix;
@@ -43,6 +46,11 @@ public class InfoSection {
     private int pages;
     private List<List<FormattedCharSequence>> localizedPages;
     private Map<Integer, List<AdvancedButton>> advancedButtons = Maps.newHashMap();
+    @Nullable
+    private String iconId;
+    @Nullable
+    private ItemStack icon;
+    private int lineHeight = 9;
 
     public InfoSection(IInfoBook infoBook, InfoSection parent, int childIndex, String translationKey,
                        List<String> paragraphs, List<SectionAppendix> appendixes, ArrayList<String> tagList, ModBaseNeoForge<?> mod) {
@@ -85,6 +93,19 @@ public class InfoSection {
      * @param softLinks  The map of links.
      */
     protected void addLinks(int maxLines, int lineHeight, int yOffset, Map<String, Pair<InfoSection, Integer>> softLinks) {
+        addLinks(maxLines, lineHeight, yOffset, softLinks, 1);
+    }
+
+    /**
+     * Add all links from the given map to this section, starting from page 0.
+     *
+     * @param maxLines     The maximum amount of lines per page.
+     * @param lineHeight   The line height.
+     * @param yOffset      The y gui offset.
+     * @param softLinks    The map of links.
+     * @param linesPerLink The number of text lines each link row occupies.
+     */
+    protected void addLinks(int maxLines, int lineHeight, int yOffset, Map<String, Pair<InfoSection, Integer>> softLinks, int linesPerLink) {
         int linesOnPage = 0;
         if (isTitlePage(0)) {
             linesOnPage += TITLE_LINES;
@@ -92,14 +113,20 @@ public class InfoSection {
         List<HyperLink> pageLinks = Lists.newArrayListWithCapacity(maxLines);
         StringBuilder lines = new StringBuilder();
         for (Map.Entry<String, Pair<InfoSection, Integer>> entry : softLinks.entrySet()) {
-            lines.append(" \n");
-            linesOnPage++;
-            if (linesOnPage >= maxLines) {
+            if (linesOnPage + linesPerLink > maxLines) {
+                // Pad the remainder of the page so that text pagination stays in sync with the link rows.
+                for (; linesOnPage < maxLines; linesOnPage++) {
+                    lines.append(" \n");
+                }
                 linesOnPage = 0;
                 links.add(pageLinks);
                 pageLinks = Lists.newArrayListWithCapacity(maxLines);
             }
-            pageLinks.add(new HyperLink(entry.getValue().getRight(), yOffset + (linesOnPage - 1) * lineHeight, entry.getValue().getLeft(), entry.getKey()));
+            pageLinks.add(new HyperLink(entry.getValue().getRight(), yOffset + linesOnPage * lineHeight, entry.getValue().getLeft(), entry.getKey(), linesPerLink * lineHeight));
+            for (int i = 0; i < linesPerLink; i++) {
+                lines.append(" \n");
+            }
+            linesOnPage += linesPerLink;
         }
         paragraphs.add(lines.toString());
         links.add(pageLinks);
@@ -129,11 +156,27 @@ public class InfoSection {
      * @param yOffset      The y gui offset.
      */
     public void bakeSection(Font fontRenderer, int width, int maxLines, int lineHeight, int yOffset) {
+        bakeSection(fontRenderer, width, maxLines, lineHeight, yOffset, 1);
+    }
+
+    /**
+     * Will make a localized version of this section with a variable amount of paragraphs.
+     * Must be called once before the section will be drawn.
+     *
+     * @param fontRenderer The font renderer.
+     * @param width        Section width
+     * @param maxLines     The maximum amount of lines per page.
+     * @param lineHeight   The line height.
+     * @param yOffset      The y gui offset.
+     * @param linesPerLink The number of text lines each link row in an index occupies.
+     */
+    public void bakeSection(Font fontRenderer, int width, int maxLines, int lineHeight, int yOffset, int linesPerLink) {
+        this.lineHeight = lineHeight;
         if (paragraphs.size() == 0 && shouldAddIndex()) {
             // linkedmap to make sure the contents are sorted by insertion order.
             Map<String, Pair<InfoSection, Integer>> softLinks = Maps.newLinkedHashMap();
             constructAllLinks(this, softLinks, 0, 2);
-            addLinks(maxLines, lineHeight, yOffset, softLinks);
+            addLinks(maxLines, lineHeight, yOffset, softLinks, linesPerLink);
         }
 
         // Localize paragraphs and fit them into materialized paragraphs.
@@ -174,11 +217,12 @@ public class InfoSection {
         int appendixPageStart = pages - 1;
         int appendixLineStart = linesOnPage;
         for (SectionAppendix appendix : appendixes) {
-            int lines = getAppendixLineHeight(appendix, fontRenderer);
+            int lines = getAppendixLines(appendix);
             if (linesOnPage + lines > maxLines) {
                 appendixesPerPage.put(pages - 1, appendixCurrentPage);
                 pages++;
-                linesOnPage = 0;
+                // When stacking, keep a line free at the top so that appendix banners do not touch the page header.
+                linesOnPage = isDistributeAppendixes() ? 0 : APPENDIX_OFFSET_LINE;
                 appendixCurrentPage = Lists.newLinkedList();
             }
             // Start line will be set in a later iteration.
@@ -202,16 +246,27 @@ public class InfoSection {
 
             // Count total lines that are free.
             for (SectionAppendix appendix : entry.getValue()) {
-                freeLines -= getAppendixLineHeight(appendix, fontRenderer);
+                freeLines -= getAppendixLines(appendix);
             }
 
-            // Distribute the free lines among all appendixes on this page.
-            int linesOffset = freeLines / (entry.getValue().size() + 1);
-            int linesOffsetMod = freeLines % (entry.getValue().size() + 1);
-            lineStart += linesOffset;
-            for (SectionAppendix appendix : entry.getValue()) {
-                appendix.setLineStart(lineStart);
-                lineStart += linesOffset + getAppendixLineHeight(appendix, fontRenderer) + (linesOffsetMod > 0 ? linesOffsetMod-- : 0);
+            if (isDistributeAppendixes()) {
+                // Distribute the free lines among all appendixes on this page.
+                int linesOffset = freeLines / (entry.getValue().size() + 1);
+                int linesOffsetMod = freeLines % (entry.getValue().size() + 1);
+                lineStart += linesOffset;
+                for (SectionAppendix appendix : entry.getValue()) {
+                    appendix.setLineStart(lineStart);
+                    lineStart += linesOffset + getAppendixLines(appendix) + (linesOffsetMod > 0 ? linesOffsetMod-- : 0);
+                }
+            } else {
+                // Stack appendixes from the top, separated by a single line.
+                if (entry.getKey() != appendixPageStart) {
+                    lineStart = APPENDIX_OFFSET_LINE;
+                }
+                for (SectionAppendix appendix : entry.getValue()) {
+                    appendix.setLineStart(lineStart);
+                    lineStart += getAppendixLines(appendix) + APPENDIX_OFFSET_LINE;
+                }
             }
         }
 
@@ -277,6 +332,53 @@ public class InfoSection {
 
     protected static int getAppendixLineHeight(SectionAppendix appendix, Font fontRenderer) {
         return (int) Math.ceil((double) appendix.getFullHeight() / (double) getFontHeight(fontRenderer));
+    }
+
+    protected int getAppendixLines(SectionAppendix appendix) {
+        return (int) Math.ceil((double) appendix.getFullHeight() / (double) lineHeight);
+    }
+
+    /**
+     * @return If free vertical space should be distributed between appendixes, otherwise they are stacked from the top.
+     */
+    protected boolean isDistributeAppendixes() {
+        return getInfoBook().isDistributeAppendixes();
+    }
+
+    public int getLineHeight() {
+        return lineHeight;
+    }
+
+    public void setIconId(@Nullable String iconId) {
+        this.iconId = iconId;
+        this.icon = null;
+    }
+
+    /**
+     * @return The icon of this section, derived from its icon attribute or its first tag. May be empty.
+     */
+    public ItemStack getIcon() {
+        if (icon == null) {
+            icon = resolveIcon();
+        }
+        return icon;
+    }
+
+    protected ItemStack resolveIcon() {
+        String id = iconId;
+        if (id == null && tagList != null && !tagList.isEmpty()) {
+            id = tagList.get(0);
+            if (!id.contains(":") && getMod() != null) {
+                id = getMod().getModId() + ":" + id;
+            }
+        }
+        if (id != null) {
+            Identifier identifier = Identifier.tryParse(id);
+            if (identifier != null) {
+                return BuiltInRegistries.ITEM.getOptional(identifier).map(ItemStack::new).orElse(ItemStack.EMPTY);
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     public static int getFontHeight(Font fontRenderer) {
@@ -393,8 +495,8 @@ public class InfoSection {
         return new InfoSection.Location(page, this);
     }
 
-    protected static int getAppendixOffsetLine(Font fontRenderer, SectionAppendix appendix) {
-        return getFontHeight(fontRenderer) * appendix.getLineStart();
+    protected int getAppendixOffsetLine(Font fontRenderer, SectionAppendix appendix) {
+        return lineHeight * appendix.getLineStart();
     }
 
     public ArrayList<String> getTags() {

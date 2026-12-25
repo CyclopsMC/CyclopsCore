@@ -3,7 +3,6 @@ package org.cyclops.cyclopscore.infobook;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.FormattedCharSequence;
-import org.cyclops.cyclopscore.helper.IModHelpers;
 import org.cyclops.cyclopscore.infobook.pageelement.SectionAppendix;
 
 import java.util.List;
@@ -38,26 +37,25 @@ public class InfoSectionClient {
     public void drawScreen(ScreenInfoBook gui, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, int yOffset, int width, int height, int page, int mx, int my, int footnoteOffsetX, int footnoteOffsetY) {
         if (page < this.infoSection.getPages()) {
             Font fontRenderer = gui.getFont();
+            int lineHeight = this.infoSection.getLineHeight();
 
             // Draw text content
             List<FormattedCharSequence> lines = this.infoSection.getLocalizedPageLines(page);
             int l = 0;
             if (lines != null) {
                 for (FormattedCharSequence line : lines) {
-                    guiGraphics.text(fontRenderer, line, mouseX, mouseY + yOffset + l * 9, IModHelpers.get().getBaseHelpers().RGBAToInt(0, 0, 0, 255), false);
+                    guiGraphics.text(fontRenderer, gui.remapColors(line), mouseX, mouseY + yOffset + l * lineHeight, gui.getTextColor(), false);
                     l++;
                 }
             }
 
             // Draw title if on first page
             if (this.infoSection.isTitlePage(page)) {
-                gui.drawScaledCenteredString(guiGraphics, this.infoSection.getLocalizedTitle(), mouseX, mouseY + yOffset + 10, width, 1.5f, width, gui.getTitleColor());
-                gui.drawHorizontalRule(guiGraphics, mouseX + width / 2, mouseY + yOffset);
-                gui.drawHorizontalRule(guiGraphics, mouseX + width / 2, mouseY + yOffset + 21);
+                gui.drawSectionTitle(guiGraphics, this.infoSection, mouseX, mouseY + yOffset, width);
             }
 
-            // Draw current page/section indication
-            gui.drawScaledCenteredString(guiGraphics, this.infoSection.getLocalizedTitle() + " - " + (page + 1) + "/" + this.infoSection.getPages(), mouseX + (((page % 2 == 0) ? 1 : -1) * footnoteOffsetX), mouseY + height + footnoteOffsetY, width, 0.6f, (int) (width * 0.75f), IModHelpers.get().getBaseHelpers().RGBAToInt(190, 190, 190, 255));
+            gui.drawRunningHeader(guiGraphics, this.infoSection, mouseX, mouseY, width, page);
+            gui.drawPageFooter(guiGraphics, this.infoSection, mouseX + (((page % 2 == 0) ? 1 : -1) * footnoteOffsetX), mouseY + height + footnoteOffsetY, width, page);
 
             // Draw appendixes
             for (SectionAppendix appendix : this.infoSection.getAppendixes()) {

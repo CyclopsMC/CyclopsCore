@@ -69,7 +69,7 @@ public abstract class RecipeAppendixClient<S extends RecipeAppendix<?>> extends 
     }
 
     public static void renderItemForButton(ScreenInfoBook gui, GuiGraphicsExtractor guiGraphics, int x, int y, ItemStack itemStack, int mx, int my, boolean renderOverlays, RecipeAppendixClient.ItemButton button, float chance) {
-        if(renderOverlays) gui.drawOuterBorder(guiGraphics, x, y, RecipeAppendix.SLOT_SIZE, RecipeAppendix.SLOT_SIZE, 1, 1, 1, 0.2f);
+        if(renderOverlays) gui.drawSlot(guiGraphics, x, y, RecipeAppendix.SLOT_SIZE);
 
         if (!itemStack.isEmpty()) {
             guiGraphics.pose().pushMatrix();
@@ -96,7 +96,7 @@ public abstract class RecipeAppendixClient<S extends RecipeAppendix<?>> extends 
     }
 
     public static void renderFluidForButton(ScreenInfoBook gui, GuiGraphicsExtractor guiGraphics, int x, int y, FluidStack fluidStack, int mx, int my, boolean renderOverlays, RecipeAppendixClient.FluidButton button) {
-        if(renderOverlays) gui.drawOuterBorder(guiGraphics, x, y, RecipeAppendix.SLOT_SIZE, RecipeAppendix.SLOT_SIZE, 1, 1, 1, 0.2f);
+        if(renderOverlays) gui.drawSlot(guiGraphics, x, y, RecipeAppendix.SLOT_SIZE);
 
         if (!fluidStack.isEmpty()) {
             IModHelpersNeoForge.get().getGuiHelpers().renderFluidSlot(guiGraphics, fluidStack, x, y);
@@ -130,9 +130,8 @@ public abstract class RecipeAppendixClient<S extends RecipeAppendix<?>> extends 
     @Override
     public final void drawElement(ScreenInfoBook gui, GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, int page, int mx, int my) {
         int yOffset = getSectionAppendix().getAdditionalHeight();
-        gui.drawOuterBorder(guiGraphics, x - 1, y - 1 - yOffset, getSectionAppendix().getWidth() + 2, getSectionAppendix().getHeight() + 2, 0.5F, 0.5F, 0.5F, 0.4f);
-        gui.drawTextBanner(guiGraphics, x + width / 2, y - 2 - yOffset);
-        gui.drawScaledCenteredString(guiGraphics, IModHelpers.get().getL10NHelpers().localize(getSectionAppendix().getUnlocalizedTitle()), x, y - 2 - yOffset, width, 0.9f, gui.getBannerWidth() - 6, gui.getTitleColor());
+        gui.drawAppendixFrame(guiGraphics, x - 1, y - 1 - yOffset, getSectionAppendix().getWidth() + 2, getSectionAppendix().getHeight() + 2,
+                IModHelpers.get().getL10NHelpers().localize(getSectionAppendix().getUnlocalizedTitle()), x, width, gui.getTitleColor());
 
         drawElementInner(gui, guiGraphics, x, y, width, height, page, mx, my);
     }
@@ -187,7 +186,7 @@ public abstract class RecipeAppendixClient<S extends RecipeAppendix<?>> extends 
         @Override
         public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
             if(isVisible() && isHover(mouseX, mouseY)) {
-                gui.drawOuterBorder(guiGraphics, getX(), getY(), 16, 16, 0.392f, 0.392f, 0.6f, 0.9f);
+                gui.drawSlotHighlight(guiGraphics, getX(), getY(), 16);
             }
         }
 

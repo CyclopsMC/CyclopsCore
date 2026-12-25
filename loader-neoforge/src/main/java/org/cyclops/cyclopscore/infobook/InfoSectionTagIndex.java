@@ -35,11 +35,12 @@ public class InfoSectionTagIndex extends InfoSection {
         }));
     }
 
-    public void bakeSection(Font fontRenderer, int width, int maxLines, int lineHeight, int yOffset) {
+    @Override
+    public void bakeSection(Font fontRenderer, int width, int maxLines, int lineHeight, int yOffset, int linesPerLink) {
         if(paragraphs.size() == 0) {
-            addLinks(maxLines, lineHeight, yOffset, getInfoBook().getConfigLinks());
+            addLinks(maxLines, lineHeight, yOffset, getInfoBook().getConfigLinks(), linesPerLink);
         }
-        super.bakeSection(fontRenderer, width, maxLines, lineHeight, yOffset);
+        super.bakeSection(fontRenderer, width, maxLines, lineHeight, yOffset, linesPerLink);
     }
 
     protected boolean shouldAddIndex() {

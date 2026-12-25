@@ -564,6 +564,9 @@ public class InfoBookParser {
         String sectionName = sectionElement.getAttribute("name");
         InfoSection section = createSection(infoBook, parent, childIndex, sectionElement.getAttribute("type"),
                 sectionName, paragraphList, appendixList, tagList, modSection);
+        if (sectionElement.hasAttribute("icon")) {
+            section.setIconId(sectionElement.getAttribute("icon"));
+        }
         infoBook.addSection(sectionName, section);
 
         if(sections.getLength() > 0) {

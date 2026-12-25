@@ -15,15 +15,22 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.apache.logging.log4j.Level;
 import org.cyclops.cyclopscore.CyclopsCoreNeoForge;
+import org.cyclops.cyclopscore.client.gui.image.Images;
+import org.cyclops.cyclopscore.helper.AdvancementHelpers;
 import org.cyclops.cyclopscore.helper.IModHelpers;
+import org.cyclops.cyclopscore.infobook.pageelement.AdvancementRewardsAppendix;
+import org.cyclops.cyclopscore.infobook.pageelement.SectionAppendix;
 import org.cyclops.cyclopscore.inventory.container.ContainerExtended;
 import org.cyclops.cyclopscore.network.packet.RequestPlayerNbtPacket;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Base gui for {@link IInfoBook}.
@@ -126,7 +133,7 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
         this.leftPos = left;
         this.topPos = top;
 
-        this.addRenderableWidget(this.buttonNextPage = new NextPageButton(left + getPageWidth() + 100 + getPrevNextOffsetX(), top + 156 + getPrevNextOffsetY(), 0, 180, 18, 10, (button) -> {
+        this.addRenderableWidget(this.buttonNextPage = new NextPageButton(left + getGuiWidth() - 41 + getPrevNextOffsetX(), top + getGuiHeight() - 24 + getPrevNextOffsetY(), 0, 180, 18, 10, (button) -> {
             InfoSection.Location location = infoBook.getCurrentSection().getNext(infoBook.getCurrentPage() + getPages() - 1, IModHelpers.get().getMinecraftClientHelpers().isShifted());
             goToLastPage = false;
             nextSection = location.getInfoSection();
@@ -134,7 +141,7 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
             infoBook.getHistory().push(new InfoSection.Location(infoBook.getCurrentPage(), infoBook.getCurrentSection()));
             applyNavigation();
         }, this));
-        this.addRenderableWidget(this.buttonPreviousPage = new NextPageButton(left + 23 - getPrevNextOffsetX(), top + 156 + getPrevNextOffsetY(), 0, 193, 18, 10, (button) -> {
+        this.addRenderableWidget(this.buttonPreviousPage = new NextPageButton(left + 23 - getPrevNextOffsetX(), top + getGuiHeight() - 24 + getPrevNextOffsetY(), 0, 193, 18, 10, (button) -> {
             InfoSection.Location location = infoBook.getCurrentSection().getPrevious(infoBook.getCurrentPage(), IModHelpers.get().getMinecraftClientHelpers().isShifted());
             nextSection = location.getInfoSection();
             nextPage = location.getPage();
@@ -157,14 +164,14 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
             infoBook.getHistory().push(new InfoSection.Location(infoBook.getCurrentPage(), infoBook.getCurrentSection()));
             applyNavigation();
         }, this));
-        this.addRenderableWidget(this.buttonBack = new NextPageButton(left + getPageWidth() + 127, top + 2, 0, 223, 13, 18, (button) -> {
+        this.addRenderableWidget(this.buttonBack = new NextPageButton(left + getGuiWidth() - 14, top + 2, 0, 223, 13, 18, (button) -> {
             InfoSection.Location location = infoBook.getHistory().pop();
             goToLastPage = false;
             nextSection = location.getInfoSection();
             nextPage = location.getPage();
             applyNavigation();
         }, this));
-        this.addRenderableWidget(this.buttonExternal = new NextPageButton(left + 130, top, 26, 203, 11, 11, (button) -> {
+        this.addRenderableWidget(this.buttonExternal = new NextPageButton(left + getGuiWidth() / 2 - 11, top, 26, 203, 11, 11, (button) -> {
             IModHelpers.get().getBaseHelpers().openUrl(infoBook.getBaseUrl() + infoBook.getCurrentSection().getRelativeWebPath());
         }, this));
         this.updateGui();
@@ -182,8 +189,8 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
                     CyclopsCoreNeoForge.clog(Level.WARN, "Could not find hyperlink localization for " + link.getTranslationKey());
                 }
                 int xOffset = getOffsetXForPageWithWidths(innerPage % getPages());
-                this.addRenderableWidget(new TextOverlayButton(link, left + xOffset + link.getX(), top + getPageYOffset() / 2 + link.getY(),
-                        InfoSection.getFontHeight(getFont()), getPageWidth() - getOffsetXTotal() - link.getX(), (button) -> {
+                this.addRenderableWidget(new TextOverlayButton(link, left + xOffset + link.getX(), top + getLinkYOffset() + link.getY(),
+                        getLinkHeight(link), getPageWidth() - getOffsetXTotal() - link.getX(), (button) -> {
                     goToLastPage = false;
                     nextSection = ((TextOverlayButton) button).getLink().getTarget();
                     nextPage = 0;
@@ -204,6 +211,36 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
                 this.addRenderableWidget(advancedButton);
             }
         }
+
+        addNextSectionCard(page);
+    }
+
+    /**
+     * If the last page of the current view is empty, show a card that links to the next section there.
+     */
+    protected void addNextSectionCard(int page) {
+        InfoSection section = infoBook.getCurrentSection();
+        int lastPage = page + getPages() - 1;
+        // Index pages already list their children, so the next section would be redundant there.
+        if (!isShowNextSectionCard() || lastPage < section.getPages() || section.getSubSections() > 0) {
+            return;
+        }
+        InfoSection.Location next = section.getNext(section.getPages() - 1, true);
+        if (next == null || next.getInfoSection() == section) {
+            return;
+        }
+        int innerPage = lastPage % getPages();
+        int cardWidth = getPageWidth() - getOffsetXTotal();
+        int cardHeight = 40;
+        int x = left + getOffsetXForPageWithWidths(innerPage);
+        int y = top + getPageYOffset() + (getMaxLines(getLineHeight()) * getLineHeight() - cardHeight) / 2;
+        this.addRenderableWidget(new NextSectionButton(next.getInfoSection(), x, y, cardWidth, cardHeight, (button) -> {
+            goToLastPage = false;
+            nextSection = ((NextSectionButton) button).getTarget();
+            nextPage = 0;
+            infoBook.getHistory().push(new InfoSection.Location(infoBook.getCurrentPage(), infoBook.getCurrentSection()));
+            applyNavigation();
+        }, this));
     }
 
     protected abstract int getOffsetXForPageBase(int page);
@@ -222,10 +259,14 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        this.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+        if (isRenderMenuBackground()) {
+            this.extractBackgroundSuper(guiGraphics, mouseX, mouseY, partialTicks);
+        } else {
+            this.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+        }
 
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, top, 0, 0, getPageWidth(), getGuiHeight(), 256, 256);
-        blitMirrored(guiGraphics, RenderPipelines.GUI_TEXTURED, texture, left + getPageWidth() - 1, top, 0, 0, getPageWidth(), getGuiHeight(), 256, 256, -1);
+        drawPage(guiGraphics, left, top, getPageWidth(), getGuiHeight(), false);
+        drawPage(guiGraphics, left + getPageWidth() - 1, top, getPageWidth(), getGuiHeight(), true);
         int width = getPageWidth() - getOffsetXTotal();
         for (int i = 0; i < getPages(); i++) {
             infoBook.getCurrentSection().constructInfoSectionClient().drawScreen(this, guiGraphics, left + getOffsetXForPageWithWidths(i), top, getPageYOffset(), width, getGuiHeight(), infoBook.getCurrentPage() + i, mouseX, mouseY, getFootnoteOffsetX(), getFootnoteOffsetY());
@@ -288,14 +329,284 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
         return this.font;
     }
 
+    /* ----- Layout and theming hooks. The defaults reproduce the classic look. ----- */
+
+    /**
+     * @return If the vanilla blurred menu background should be rendered behind the book.
+     */
+    protected boolean isRenderMenuBackground() {
+        return false;
+    }
+
+    /**
+     * @return The vertical distance between two text lines.
+     */
+    public int getLineHeight() {
+        return InfoSection.getFontHeight(getFont());
+    }
+
+    protected int getMaxLines(int lineHeight) {
+        return (getGuiHeight() - 2 * getPageYOffset() - 5) / lineHeight;
+    }
+
+    /**
+     * @param infoSection A section.
+     * @return The number of text lines a link row occupies in the given section's index.
+     */
+    protected int getLinesPerLink(InfoSection infoSection) {
+        return 1;
+    }
+
+    protected int getLinkYOffset() {
+        return getPageYOffset() / 2;
+    }
+
+    protected int getLinkHeight(HyperLink link) {
+        return InfoSection.getFontHeight(getFont());
+    }
+
+    /**
+     * @param link A link.
+     * @return The horizontal space reserved after the link text, for example for a progress indicator.
+     */
+    public int getLinkTrailingWidth(HyperLink link) {
+        return 0;
+    }
+
+    /**
+     * @return If an empty last page should show a card linking to the next section.
+     */
+    protected boolean isShowNextSectionCard() {
+        return false;
+    }
+
+    /**
+     * Draw the card that links to the next section.
+     */
+    public void drawNextSectionCard(GuiGraphicsExtractor guiGraphics, InfoSection target, int x, int y, int width, int height, boolean hover) {
+        drawAppendixFrame(guiGraphics, x, y, width, height, IModHelpers.get().getL10NHelpers().localize("infobook.cyclopscore.next_section"), x, width, getTitleColor());
+        ItemStack icon = target.getIcon();
+        int textX = x + 6;
+        if (!icon.isEmpty()) {
+            guiGraphics.item(icon, x + 6, y + height / 2 - 6);
+            textX += 20;
+        }
+        String title = ChatFormatting.stripFormatting(target.getLocalizedTitle());
+        int maxWidth = x + width - 6 - textX;
+        if (getFont().width(title) > maxWidth) {
+            title = getFont().plainSubstrByWidth(title, maxWidth - getFont().width("…")) + "…";
+        }
+        MutableComponent text = Component.literal(title);
+        if (hover) {
+            text = text.withStyle(ChatFormatting.UNDERLINE);
+        }
+        guiGraphics.text(getFont(), text, textX, y + height / 2 - 2, getTitleColor(), false);
+    }
+
+    /**
+     * @param link A link.
+     * @return The horizontal space reserved before the link text, for example for an icon.
+     */
+    public int getLinkTextOffset(HyperLink link) {
+        return 0;
+    }
+
+    /**
+     * @return The default color of body text.
+     */
+    public int getTextColor() {
+        return IModHelpers.get().getBaseHelpers().RGBAToInt(0, 0, 0, 255);
+    }
+
+    /**
+     * Allows formatting colors in body text to be replaced, for example to keep them legible on the page background.
+     * @param line A text line.
+     * @return The line with remapped colors.
+     */
+    public FormattedCharSequence remapColors(FormattedCharSequence line) {
+        return line;
+    }
+
+    /**
+     * @return The width of the source page region in the texture.
+     */
+    protected int getTexturePageWidth() {
+        return getPageWidth();
+    }
+
+    /**
+     * @return The height of the source page region in the texture.
+     */
+    protected int getTexturePageHeight() {
+        return getGuiHeight();
+    }
+
+    /**
+     * @return The left, right, top and bottom insets of the page texture that are never stretched,
+     *         used when the page is rendered at a size different from its texture.
+     */
+    protected int[] getPageTextureInsets() {
+        return new int[]{40, 42, 36, 36};
+    }
+
+    /**
+     * Draw a single page background, nine-sliced if its size differs from the texture.
+     */
+    protected void drawPage(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, boolean mirrored) {
+        int tw = getTexturePageWidth();
+        int th = getTexturePageHeight();
+        if (width == tw && height == th) {
+            if (mirrored) {
+                blitMirrored(guiGraphics, RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, width, height, 256, 256, -1);
+            } else {
+                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, width, height, 256, 256);
+            }
+            return;
+        }
+
+        int[] insets = getPageTextureInsets();
+        int il = insets[0], ir = insets[1], it = insets[2], ib = insets[3];
+        // Source columns and rows: corner, center, corner.
+        int[] su = {0, il, tw - ir, tw};
+        int[] sv = {0, it, th - ib, th};
+        // Destination columns, mirrored pages swap the left and right insets.
+        int dl = mirrored ? ir : il;
+        int dr = mirrored ? il : ir;
+        int[] dx = {0, dl, width - dr, width};
+        int[] dy = {0, it, height - ib, height};
+        for (int col = 0; col < 3; col++) {
+            int srcCol = mirrored ? 2 - col : col;
+            for (int row = 0; row < 3; row++) {
+                tileRegion(guiGraphics, x + dx[col], y + dy[row], dx[col + 1] - dx[col], dy[row + 1] - dy[row],
+                        su[srcCol], sv[row], su[srcCol + 1] - su[srcCol], sv[row + 1] - sv[row], mirrored);
+            }
+        }
+    }
+
+    private void tileRegion(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, int u, int v, int uWidth, int vHeight, boolean mirrored) {
+        if (width <= 0 || height <= 0 || uWidth <= 0 || vHeight <= 0) {
+            return;
+        }
+        for (int ox = 0; ox < width; ox += uWidth) {
+            int w = Math.min(uWidth, width - ox);
+            for (int oy = 0; oy < height; oy += vHeight) {
+                int h = Math.min(vHeight, height - oy);
+                float u0 = u / 256F;
+                float u1 = (u + w) / 256F;
+                guiGraphics.blit(texture, x + ox, y + oy, x + ox + w, y + oy + h,
+                        mirrored ? u1 : u0, mirrored ? u0 : u1, v / 256F, (v + h) / 256F);
+            }
+        }
+    }
+
+    /**
+     * Draw the title block on the first page of a section.
+     */
+    public void drawSectionTitle(GuiGraphicsExtractor guiGraphics, InfoSection infoSection, int x, int y, int width) {
+        drawScaledCenteredString(guiGraphics, infoSection.getLocalizedTitle(), x, y + 10, width, 1.5f, width, getTitleColor());
+        drawHorizontalRule(guiGraphics, x + width / 2, y);
+        drawHorizontalRule(guiGraphics, x + width / 2, y + 21);
+    }
+
+    /**
+     * Draw a header at the top of a page, above the regular content offset.
+     */
+    public void drawRunningHeader(GuiGraphicsExtractor guiGraphics, InfoSection infoSection, int x, int y, int width, int page) {
+
+    }
+
+    /**
+     * Draw the footer of a page.
+     */
+    public void drawPageFooter(GuiGraphicsExtractor guiGraphics, InfoSection infoSection, int x, int y, int width, int page) {
+        drawScaledCenteredString(guiGraphics, infoSection.getLocalizedTitle() + " - " + (page + 1) + "/" + infoSection.getPages(),
+                x, y, width, 0.6f, (int) (width * 0.75f), IModHelpers.get().getBaseHelpers().RGBAToInt(190, 190, 190, 255));
+    }
+
+    /**
+     * Draw a link in an index.
+     */
+    public void drawLinkButton(GuiGraphicsExtractor guiGraphics, HyperLink link, MutableComponent message, int x, int y, int width, int height, boolean hover) {
+        if (hover) {
+            message = message.withStyle(ChatFormatting.UNDERLINE);
+        }
+        guiGraphics.text(getFont(), message, x, y, IModHelpers.get().getBaseHelpers().RGBAToInt(hover ? 100 : 0, hover ? 100 : 0, hover ? 150 : 125, 255), false);
+    }
+
+    /**
+     * Draw the frame of an appendix, with its title banner.
+     */
+    public void drawAppendixFrame(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, String title, int bannerX, int bannerWidth, int titleColor) {
+        drawOuterBorder(guiGraphics, x, y, width, height, 0.5F, 0.5F, 0.5F, 0.4f);
+        drawTextBanner(guiGraphics, bannerX + bannerWidth / 2, y - 1);
+        drawScaledCenteredString(guiGraphics, title, bannerX, y - 1, bannerWidth, 0.9f, getBannerWidth() - 6, titleColor);
+    }
+
+    /**
+     * Draw a secondary banner inside an appendix.
+     */
+    public void drawAppendixSubBanner(GuiGraphicsExtractor guiGraphics, int x, int y, int width, String title, int titleColor) {
+        drawTextBanner(guiGraphics, x + width / 2, y);
+        drawScaledCenteredString(guiGraphics, title, x, y, width, 0.9f, getBannerWidth() - 6, titleColor);
+    }
+
+    /**
+     * Draw the status overlay of an advancement reward slot.
+     * @param taken If the reward was already collected.
+     * @param available If all required advancements are unlocked.
+     */
+    public void drawRewardStatus(GuiGraphicsExtractor guiGraphics, int x, int y, boolean taken, boolean available) {
+        if (taken) {
+            Images.OK.draw(guiGraphics, x + 1, y + 2);
+        } else if (!available) {
+            Images.ERROR.draw(guiGraphics, x + 1, y + 2);
+        }
+    }
+
+    /**
+     * Draw the background of a single item or fluid slot.
+     */
+    public void drawSlot(GuiGraphicsExtractor guiGraphics, int x, int y, int size) {
+        drawOuterBorder(guiGraphics, x, y, size, size, 1, 1, 1, 0.2f);
+    }
+
+    /**
+     * Draw the hover highlight of an item or fluid slot that links to another section.
+     */
+    public void drawSlotHighlight(GuiGraphicsExtractor guiGraphics, int x, int y, int size) {
+        drawOuterBorder(guiGraphics, x, y, size, size, 0.392f, 0.392f, 0.6f, 0.9f);
+    }
+
+    /**
+     * Determine the advancement progress of the given section, based on its advancement rewards appendixes.
+     * @param infoSection A section.
+     * @return Pair of unlocked and total advancements, or empty if the section has no advancements.
+     */
+    public Optional<int[]> getAdvancementProgress(InfoSection infoSection) {
+        Player player = getMinecraft().player;
+        int unlocked = 0;
+        int total = 0;
+        for (SectionAppendix<?> appendix : infoSection.getAppendixes()) {
+            if (appendix instanceof AdvancementRewardsAppendix rewardsAppendix) {
+                for (Identifier advancement : rewardsAppendix.getAdvancementRewards().getAdvancements()) {
+                    total++;
+                    if (player != null && AdvancementHelpers.hasAdvancementUnlocked(player, advancement)) {
+                        unlocked++;
+                    }
+                }
+            }
+        }
+        return total == 0 ? Optional.empty() : Optional.of(new int[]{unlocked, total});
+    }
+
     public int getBannerWidth() {
         return BANNER_WIDTH;
     }
 
     private void updateGui() {
         int width = getPageWidth() - getOffsetXTotal();
-        int lineHeight = InfoSection.getFontHeight(getFont());
-        int maxLines = (getGuiHeight() - 2 * getPageYOffset() - 5) / lineHeight;
+        int lineHeight = getLineHeight();
+        int maxLines = getMaxLines(lineHeight);
 
         // Bake current and all reachable sections.
         List<InfoSection> infoSectionsToBake = Lists.newLinkedList();
@@ -303,7 +614,7 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
         getPreviousSections(infoSectionsToBake);
         getNextSections(infoSectionsToBake);
         for (InfoSection infoSection : infoSectionsToBake) {
-            if (infoSection != null) infoSection.bakeSection(getFont(), width, maxLines, lineHeight, getPageYOffset());
+            if (infoSection != null) infoSection.bakeSection(getFont(), width, maxLines, lineHeight, getPageYOffset(), getLinesPerLink(infoSection));
         }
 
         updateButtons();
@@ -476,7 +787,33 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
 
     }
 
-    static class TextOverlayButton extends Button {
+    public static class NextSectionButton extends Button {
+
+        private final ScreenInfoBook guiInfoBook;
+        private final InfoSection target;
+
+        public NextSectionButton(InfoSection target, int x, int y, int width, int height, Button.OnPress onPress, ScreenInfoBook guiInfoBook) {
+            super(x, y, width, height, Component.literal(ChatFormatting.stripFormatting(target.getLocalizedTitle())), onPress, Button.DEFAULT_NARRATION);
+            this.guiInfoBook = guiInfoBook;
+            this.target = target;
+        }
+
+        public InfoSection getTarget() {
+            return target;
+        }
+
+        @Override
+        public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+            guiInfoBook.drawNextSectionCard(guiGraphics, target, getX(), getY(), this.width, this.height, isHovered());
+        }
+
+        @Override
+        public void playDownSound(SoundManager soundHandler) {
+            guiInfoBook.playPagesFlipSound(soundHandler);
+        }
+    }
+
+    public static class TextOverlayButton extends Button {
 
         private final ScreenInfoBook guiInfoBook;
         private HyperLink link;
@@ -486,18 +823,18 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
             super(x, y, 0, height, Component.literal(InfoSection.formatString(IModHelpers.get().getL10NHelpers().localize(link.getTranslationKey()))), onPress, Button.DEFAULT_NARRATION);
             this.guiInfoBook = guiInfoBook;
             this.link = link;
-            Font fontRenderer = Minecraft.getInstance().font;
+            Font font = Minecraft.getInstance().font;
 
-            // MCP: getStringWidth
-            this.width = fontRenderer.width(getMessage().getVisualOrderText());
-            // Trim string if it is too long
-            if (this.width > maxWidth) {
-                String originalMessage = getMessage().getString();
-                originalMessage = originalMessage.substring(0, (int) (((float) maxWidth) / this.width * originalMessage.length()) - 1);
-                originalMessage = originalMessage + "…";
-                setMessage(Component.literal(originalMessage));
-                this.width = maxWidth;
+            int textOffset = guiInfoBook.getLinkTextOffset(link);
+            int maxTextWidth = maxWidth - textOffset - guiInfoBook.getLinkTrailingWidth(link);
+            String message = getMessage().getString();
+            int textWidth = font.width(message);
+            if (textWidth > maxTextWidth) {
+                message = font.plainSubstrByWidth(message, maxTextWidth - font.width("…")) + "…";
+                setMessage(Component.literal(message));
+                textWidth = font.width(message);
             }
+            this.width = textOffset + textWidth;
         }
 
         @Override
@@ -505,12 +842,7 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
             if (this.visible) {
                 boolean isHover = mouseX >= this.getX() && mouseY >= this.getY() &&
                         mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
-                Minecraft minecraft = Minecraft.getInstance();
-                MutableComponent msg = ((MutableComponent) getMessage());
-                if (isHover) {
-                    msg = msg.withStyle(ChatFormatting.UNDERLINE);
-                }
-                guiGraphics.text(minecraft.font, msg, getX(), getY(), IModHelpers.get().getBaseHelpers().RGBAToInt(isHover ? 100 : 0, isHover ? 100 : 0, isHover ? 150 : 125, 255), false);
+                guiInfoBook.drawLinkButton(guiGraphics, link, getMessage().copy(), getX(), getY(), this.width, this.height, isHover);
             }
         }
 

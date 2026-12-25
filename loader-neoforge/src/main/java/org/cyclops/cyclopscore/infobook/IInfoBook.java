@@ -30,4 +30,11 @@ public interface IInfoBook {
 
     public EvictingStack<InfoSection.Location> getHistory();
 
+    /**
+     * @return If free vertical page space should be distributed between appendixes, otherwise they are stacked from the top.
+     */
+    public default boolean isDistributeAppendixes() {
+        return true;
+    }
+
 }
