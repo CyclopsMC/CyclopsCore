@@ -34,6 +34,7 @@ public abstract class ConfigHandlerCommon {
     private final Map<String, ExtendedConfigCommon<?, ?, ?>> configDictionary = Maps.newHashMap();
     private final Set<String> categories = Sets.newHashSet();
     private final Map<String, ConfigurablePropertyData> commandableProperties = Maps.newHashMap();
+    private boolean modInitLoaded = false;
 
     public ConfigHandlerCommon(IModBase mod) {
         this.mod = mod;
@@ -61,7 +62,12 @@ public abstract class ConfigHandlerCommon {
 
     public boolean addConfigurable(ExtendedConfigCommon<?, ?, ?> e) {
         addToConfigDictionary(e);
-        return configurables.add(e);
+        boolean added = configurables.add(e);
+        // Configurables added later (e.g. from mod compat) would otherwise silently miss this phase
+        if (added && modInitLoaded) {
+            loadModInit(e);
+        }
+        return added;
     }
 
     public void addToConfigDictionary(ExtendedConfigCommon<?, ?, ?> e) {
@@ -74,12 +80,18 @@ public abstract class ConfigHandlerCommon {
      * Iterate over the given ExtendedConfigs to read/write the config and register the given elements
      * This also sets the config of this instance.
      * This is called during mod construction.
+     * Configurables added after this call are handled immediately in {@link #addConfigurable(ExtendedConfigCommon)}.
      */
     public void loadModInit() {
+        modInitLoaded = true;
         for (ExtendedConfigCommon<?, ?, ?> eConfig : this.configurables) {
-            mod.log(Level.TRACE, "Registering " + eConfig.getNamedId());
-            eConfig.getConfigurableType().getConfigurableTypeAction().onRegisterModInit(eConfig);
+            loadModInit(eConfig);
         }
+    }
+
+    protected void loadModInit(ExtendedConfigCommon<?, ?, ?> eConfig) {
+        mod.log(Level.TRACE, "Registering " + eConfig.getNamedId());
+        eConfig.getConfigurableType().getConfigurableTypeAction().onRegisterModInit(eConfig);
     }
 
     /**
