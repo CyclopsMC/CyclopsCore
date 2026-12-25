@@ -87,6 +87,17 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
 
     protected abstract Identifier constructGuiTexture();
 
+    // The height field of container screens is final, so it can not follow the size of the book.
+    @Override
+    public int getImageHeight() {
+        return getGuiHeight();
+    }
+
+    @Override
+    public int getYSize() {
+        return getGuiHeight();
+    }
+
     /**
      * @return The amount of pages to show at once.
      */
@@ -184,6 +195,8 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
 
     @Override
     public void init() {
+        // Other mods place their overlays around these bounds
+        this.imageWidth = getGuiWidth();
         super.init();
 
         this.clearWidgets();
