@@ -25,6 +25,7 @@ import org.cyclops.cyclopscore.config.ConfigHandlerCommon;
 import org.cyclops.cyclopscore.gametest.DeferredHolderCommonTest;
 import org.cyclops.cyclopscore.gametest.GameTestsCraftingHelpers;
 import org.cyclops.cyclopscore.gametest.GameTestsItemStackHelpers;
+import org.cyclops.cyclopscore.gametest.GameTestsTickBenchmark;
 import org.cyclops.cyclopscore.gametest.MethodGameTestInstanceConfig;
 import org.cyclops.cyclopscore.gametest.StartupTestNeoForge;
 import org.cyclops.cyclopscore.helper.CyclopsCoreInstance;
@@ -180,7 +181,7 @@ public class CyclopsCoreNeoForge extends ModBaseNeoForge<CyclopsCoreNeoForge> {
 
     @Override
     public Class<?>[] getGameTestClasses() {
-        return new Class<?>[] { StartupTestNeoForge.class, DeferredHolderCommonTest.class, GameTestsItemStackHelpers.class, GameTestsCraftingHelpers.class };
+        return new Class<?>[] { StartupTestNeoForge.class, DeferredHolderCommonTest.class, GameTestsItemStackHelpers.class, GameTestsCraftingHelpers.class, GameTestsTickBenchmark.class };
     }
 
     private void loadComplete(FMLLoadCompleteEvent event) {
