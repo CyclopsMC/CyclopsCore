@@ -24,7 +24,7 @@ import java.util.function.ToDoubleFunction;
  * The post-tick time is the duration of all other post-tick event listeners.
  *
  * Only one benchmark can be active at a time,
- * so game tests that run benchmarks should each have their own batch.
+ * so game tests that run benchmarks should each have their own test environment, as each environment runs as a batch.
  *
  * @author rubensworks
  */

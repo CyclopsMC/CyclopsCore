@@ -1,12 +1,9 @@
 package org.cyclops.cyclopscore.gametest;
 
 import com.google.common.collect.Lists;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.cyclops.cyclopscore.Reference;
 
 import java.util.List;
@@ -16,15 +13,13 @@ import java.util.function.Consumer;
 /**
  * @author rubensworks
  */
-@GameTestHolder(Reference.MOD_ID)
-@PrefixGameTestTemplate(false)
 public class GameTestsTickBenchmark {
 
     private static final long WORK_NANOS = 2_000_000L;
     private static final double WORK_MILLIS = WORK_NANOS / 1_000_000D;
 
-    // A benchmark of another test in the same batch would abandon this one
-    @GameTest(template = "empty", batch = "tick_benchmark")
+    // A benchmark of another test in the same environment would abandon this one, as each environment runs as a batch
+    @GameTest(environment = Reference.MOD_ID + ":tick_benchmark")
     public void testTickBenchmark(GameTestHelper helper) {
         List<String> calls = Lists.newArrayList();
         AtomicBoolean postTickWork = new AtomicBoolean();
