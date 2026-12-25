@@ -52,6 +52,9 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
     private static final int TAB_WIDTH = 20;
     private static final int TAB_HEIGHT = 18;
     private static final String BREADCRUMB_SEPARATOR = " > ";
+    private static final String TAB_SEPARATOR = " · ";
+    // PREVIEW: 0 = icon tabs, 1 = row of text links on the last page, 2 = tabs with rotated text
+    public static int PREVIEW_TAB_STYLE = 0;
 
     protected final IInfoBook infoBook;
     protected final Identifier texture;
@@ -416,11 +419,59 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
                 }
             }
         }
+        if (PREVIEW_TAB_STYLE == 1) {
+            addTabRow(tabSections, active);
+            return;
+        }
         int y = top + getTabOffsetY();
         for (InfoSection tabSection : tabSections) {
-            this.addRenderableWidget(new TabButton(left + getGuiWidth() - 1, y, tabSection, getSectionIcon(tabSection), tabSection == active, button -> navigateTo(tabSection), this));
-            y += TAB_HEIGHT + 2;
+            TabButton tab = new TabButton(left + getGuiWidth() - 1, y, tabSection, getSectionIcon(tabSection), getTabLabel(tabSection), PREVIEW_TAB_STYLE == 2, tabSection == active, button -> navigateTo(tabSection), this);
+            this.addRenderableWidget(tab);
+            y += tab.getHeight() + 2;
         }
+    }
+
+    protected String getTabLabel(InfoSection section) {
+        return section.isRoot() ? Component.translatable("infobook.cyclopscore.home").getString() : ChatFormatting.stripFormatting(section.getLocalizedTitle());
+    }
+
+    protected void addTabRow(List<InfoSection> tabSections, @Nullable InfoSection active) {
+        Font font = getFont();
+        int available = getPageWidth() - getOffsetXTotal();
+        List<InfoSection> sections = Lists.newArrayList(tabSections);
+        // If the row is too long, leave out the part the reader is already in.
+        if (getTabRowWidth(sections) > available) {
+            sections.remove(active);
+        }
+        int rowWidth = getTabRowWidth(sections);
+        if (sections.isEmpty() || rowWidth > available) {
+            return;
+        }
+        int x = left + getOffsetXForPageWithWidths(getPages() - 1) + available - rowWidth;
+        int y = top + getBreadcrumbOffsetY();
+        for (int i = 0; i < sections.size(); i++) {
+            InfoSection section = sections.get(i);
+            if (i > 0) {
+                headerTexts.add(new HeaderText(TAB_SEPARATOR, x, y));
+                x += font.width(TAB_SEPARATOR);
+            }
+            String label = getTabLabel(section);
+            int width = font.width(label);
+            if (section == active) {
+                headerTexts.add(new HeaderText(label, x, y));
+            } else {
+                this.addRenderableWidget(new LabelButton(x, y, width, InfoSection.getFontHeight(font), label, button -> navigateTo(section), this));
+            }
+            x += width;
+        }
+    }
+
+    private int getTabRowWidth(List<InfoSection> sections) {
+        int width = Math.max(0, sections.size() - 1) * getFont().width(TAB_SEPARATOR);
+        for (InfoSection section : sections) {
+            width += getFont().width(getTabLabel(section));
+        }
+        return width;
     }
 
     protected abstract int getOffsetXForPageBase(int page);
@@ -933,9 +984,11 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
         private final InfoSection section;
         private final ItemStack icon;
         private final boolean active;
+        private final boolean rotatedText;
 
-        public TabButton(int x, int y, InfoSection section, ItemStack icon, boolean active, Button.OnPress onPress, ScreenInfoBook guiInfoBook) {
-            super(x, y, TAB_WIDTH + (active ? 2 : 0), TAB_HEIGHT, Component.literal(ChatFormatting.stripFormatting(section.getLocalizedTitle())), onPress, Button.DEFAULT_NARRATION);
+        public TabButton(int x, int y, InfoSection section, ItemStack icon, String label, boolean rotatedText, boolean active, Button.OnPress onPress, ScreenInfoBook guiInfoBook) {
+            super(x, y, (rotatedText ? 13 : TAB_WIDTH) + (active ? 2 : 0), rotatedText ? guiInfoBook.getFont().width(label) + 9 : TAB_HEIGHT, Component.literal(label), onPress, Button.DEFAULT_NARRATION);
+            this.rotatedText = rotatedText;
             this.guiInfoBook = guiInfoBook;
             this.section = section;
             this.icon = icon;
@@ -949,7 +1002,13 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
                 guiGraphics.fill(getX(), getY(), getX() + this.width, getY() + this.height, guiInfoBook.getTabBorderColor());
                 guiGraphics.fill(getX(), getY() + 1, getX() + this.width - 1, getY() + this.height - 1, guiInfoBook.getTabColor(highlighted));
                 int iconX = getX() + this.width - 18;
-                if (this.icon.isEmpty()) {
+                if (this.rotatedText) {
+                    guiGraphics.pose().pushMatrix();
+                    guiGraphics.pose().translate(getX() + this.width - 3, getY() + 5);
+                    guiGraphics.pose().rotate((float) (Math.PI / 2));
+                    guiGraphics.text(guiInfoBook.getFont(), getMessage().getString(), 0, 0, this.active ? guiInfoBook.getSecondaryTextColor() : 0xFF000000 | guiInfoBook.infoBook.getLinkColor(), false);
+                    guiGraphics.pose().popMatrix();
+                } else if (this.icon.isEmpty()) {
                     String title = getMessage().getString();
                     guiGraphics.centeredText(guiInfoBook.getFont(), title.isEmpty() ? "" : title.substring(0, 1), iconX + 8, getY() + 5, guiInfoBook.getTitleColor());
                 } else {
