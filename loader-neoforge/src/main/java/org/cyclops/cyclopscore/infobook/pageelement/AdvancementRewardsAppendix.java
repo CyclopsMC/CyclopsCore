@@ -104,7 +104,9 @@ public class AdvancementRewardsAppendix extends SectionAppendix<AdvancementRewar
 
     @Override
     protected int getHeight() {
-        return height + ((int) Math.ceil((advancementRewards.getAdvancements().size() * (SLOT_SIZE + SLOT_PADDING * 2)) / MAX_WIDTH + 1) * (SLOT_SIZE + SLOT_PADDING * 2)) + 23;
+        int slotsPerRow = (MAX_WIDTH - SLOT_SIZE) / (SLOT_SIZE + SLOT_PADDING * 2) + 1;
+        int rows = Math.max(1, (advancementRewards.getAdvancements().size() + slotsPerRow - 1) / slotsPerRow);
+        return height + rows * (SLOT_SIZE + SLOT_PADDING * 2) + 23;
     }
 
     @Override

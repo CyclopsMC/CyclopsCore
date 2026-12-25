@@ -49,7 +49,6 @@ public class AdvancementRewardsAppendixClient extends SectionAppendixClient<Adva
             if (advancement == null) {
                 allAchievementsValid = false;
                 Images.LOCKED.draw(guiGraphics, x + offsetX + 2, y + offsetY + 1);
-                renderButtonHolders.get(advancements[i]).update(x + offsetX, y + offsetY, Component.literal(""), null, gui);
             } else {
                 int finalOffsetX = offsetX;
                 int finalOffsetY = offsetY;
@@ -59,9 +58,9 @@ public class AdvancementRewardsAppendixClient extends SectionAppendixClient<Adva
                 } else {
                     allAchievementsValid = false;
                 }
-                renderButtonHolders.get(advancements[i]).update(x + offsetX, y + offsetY, Component.literal(""), null, gui);
-                offsetX += AdvancementRewardsAppendix.SLOT_SIZE + AdvancementRewardsAppendix.SLOT_PADDING * 2;
             }
+            renderButtonHolders.get(advancements[i]).update(x + offsetX, y + offsetY, Component.literal(""), null, gui);
+            offsetX += AdvancementRewardsAppendix.SLOT_SIZE + AdvancementRewardsAppendix.SLOT_PADDING * 2;
         }
 
         boolean taken = getSectionAppendix().getAdvancementRewards().isObtained(Minecraft.getInstance().player);
