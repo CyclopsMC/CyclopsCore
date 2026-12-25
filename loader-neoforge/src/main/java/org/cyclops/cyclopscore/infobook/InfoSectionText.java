@@ -6,6 +6,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.FormattedCharSequence;
 
 import javax.annotation.Nullable;
@@ -15,7 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Turns bold terms in section text into links.
+ * Turns terms in section text into links.
  *
  * @author rubensworks
  */
@@ -110,21 +111,41 @@ public class InfoSectionText {
     }
 
     /**
-     * Set the link target of all bold terms that are known. A term can continue on the next line.
-     *
-     * @param lines The lines of a paragraph.
-     * @param terms The sections to link to, by normalized term.
-     * @param self  The section the lines are in, which is never linked to.
+     * @param style      A style.
+     * @param formatting A color or a text decoration.
+     * @return If the style has that color or decoration.
      */
-    public static void findTerms(List<List<Segment>> lines, Map<String, InfoSection> terms, @Nullable InfoSection self) {
+    public static boolean hasFormatting(Style style, ChatFormatting formatting) {
+        if (formatting.isColor()) {
+            return TextColor.fromLegacyFormat(formatting).equals(style.getColor());
+        }
+        return switch (formatting) {
+            case BOLD -> style.isBold();
+            case ITALIC -> style.isItalic();
+            case UNDERLINE -> style.isUnderlined();
+            case STRIKETHROUGH -> style.isStrikethrough();
+            case OBFUSCATED -> style.isObfuscated();
+            default -> false;
+        };
+    }
+
+    /**
+     * Set the link target of all terms that are known. A term can continue on the next line.
+     *
+     * @param lines          The lines of a paragraph.
+     * @param terms          The sections to link to, by normalized term.
+     * @param self           The section the lines are in, which is never linked to.
+     * @param termFormatting The formatting that marks a term.
+     */
+    public static void findTerms(List<List<Segment>> lines, Map<String, InfoSection> terms, @Nullable InfoSection self, ChatFormatting termFormatting) {
         List<Segment> run = Lists.newArrayList();
         for (List<Segment> line : lines) {
-            if (!run.isEmpty() && (line.isEmpty() || !line.get(0).getStyle().isBold())) {
+            if (!run.isEmpty() && (line.isEmpty() || !hasFormatting(line.get(0).getStyle(), termFormatting))) {
                 closeRun(run, terms, self);
             }
             for (int i = 0; i < line.size(); i++) {
                 Segment segment = line.get(i);
-                if (segment.getStyle().isBold()) {
+                if (hasFormatting(segment.getStyle(), termFormatting)) {
                     run.add(segment);
                 } else {
                     closeRun(run, terms, self);
@@ -164,15 +185,16 @@ public class InfoSectionText {
      * @param terms     The sections to link to, by normalized term.
      * @param self      The section the lines are in.
      * @param linkColor The color of links, as RGB.
+     * @param termFormatting The formatting that marks a term, or null to not link terms.
      * @return The lines to draw, with the position of their links.
      */
-    public static List<Line> link(List<String> rawLines, Font font, Map<String, InfoSection> terms, @Nullable InfoSection self, int linkColor) {
+    public static List<Line> link(List<String> rawLines, Font font, Map<String, InfoSection> terms, @Nullable InfoSection self, int linkColor, @Nullable ChatFormatting termFormatting) {
         List<List<Segment>> parsed = Lists.newArrayListWithCapacity(rawLines.size());
-        if (!terms.isEmpty()) {
+        if (!terms.isEmpty() && termFormatting != null) {
             for (String rawLine : rawLines) {
                 parsed.add(parse(rawLine));
             }
-            findTerms(parsed, terms, self);
+            findTerms(parsed, terms, self, termFormatting);
         }
 
         Style linkStyle = Style.EMPTY.withColor(linkColor);

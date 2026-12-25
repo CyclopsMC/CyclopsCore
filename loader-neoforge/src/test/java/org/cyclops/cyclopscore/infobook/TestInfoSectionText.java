@@ -78,7 +78,7 @@ public class TestInfoSectionText {
     public void testFindTerm() {
         InfoSection squeezer = section("squeezer");
         List<List<Segment>> lines = parseAll("craft a §lSqueezer§r and");
-        InfoSectionText.findTerms(lines, Map.of("squeezer", squeezer), null);
+        InfoSectionText.findTerms(lines, Map.of("squeezer", squeezer), null, ChatFormatting.BOLD);
         assertNull(lines.get(0).get(0).getTarget());
         assertSame(squeezer, lines.get(0).get(1).getTarget());
         assertNull(lines.get(0).get(2).getTarget());
@@ -88,7 +88,7 @@ public class TestInfoSectionText {
     public void testFindPluralTerm() {
         InfoSection biome = section("biome");
         List<List<Segment>> lines = parseAll("in §lMeneglin Biomes§r.");
-        InfoSectionText.findTerms(lines, Map.of("meneglin biome", biome), null);
+        InfoSectionText.findTerms(lines, Map.of("meneglin biome", biome), null, ChatFormatting.BOLD);
         assertSame(biome, lines.get(0).get(1).getTarget());
     }
 
@@ -96,7 +96,7 @@ public class TestInfoSectionText {
     public void testFindTermOverTwoLines() {
         InfoSection basin = section("basin");
         List<List<Segment>> lines = parseAll("the §lMechanical Drying", "§lBasin§r.");
-        InfoSectionText.findTerms(lines, Map.of("mechanical drying basin", basin), null);
+        InfoSectionText.findTerms(lines, Map.of("mechanical drying basin", basin), null, ChatFormatting.BOLD);
         assertSame(basin, lines.get(0).get(1).getTarget());
         assertSame(basin, lines.get(1).get(0).getTarget());
         assertNull(lines.get(1).get(1).getTarget());
@@ -106,15 +106,36 @@ public class TestInfoSectionText {
     public void testSeparateTermsOnTwoLines() {
         InfoSection squeezer = section("squeezer");
         List<List<Segment>> lines = parseAll("the §lSqueezer§r", "§lDrying Basin§r too");
-        InfoSectionText.findTerms(lines, Map.of("squeezer", squeezer), null);
+        InfoSectionText.findTerms(lines, Map.of("squeezer", squeezer), null, ChatFormatting.BOLD);
         assertSame(squeezer, lines.get(0).get(1).getTarget());
         assertNull(lines.get(1).get(0).getTarget());
     }
 
     @Test
+    public void testColoredTerm() {
+        InfoSection gem = section("gem");
+        List<List<Segment>> lines = parseAll("with a §1Dark Gem§0 seems §lbold§r");
+        InfoSectionText.findTerms(lines, Map.of("dark gem", gem, "bold", gem), null, ChatFormatting.DARK_BLUE);
+        assertNull(lines.get(0).get(0).getTarget());
+        assertSame(gem, lines.get(0).get(1).getTarget());
+        assertNull(lines.get(0).get(2).getTarget());
+        assertNull(lines.get(0).get(3).getTarget());
+    }
+
+    @Test
+    public void testColoredTermOnTwoLines() {
+        InfoSection orb = section("orb");
+        List<List<Segment>> lines = parseAll("an §1Empty Blood", "§1Orb§0 and §1Glass§0");
+        InfoSectionText.findTerms(lines, Map.of("empty blood orb", orb), null, ChatFormatting.DARK_BLUE);
+        assertSame(orb, lines.get(0).get(1).getTarget());
+        assertSame(orb, lines.get(1).get(0).getTarget());
+        assertNull(lines.get(1).get(2).getTarget());
+    }
+
+    @Test
     public void testUnknownTermStaysBold() {
         List<List<Segment>> lines = parseAll("some §lMenril Logs§r here");
-        InfoSectionText.findTerms(lines, Map.of("squeezer", section("squeezer")), null);
+        InfoSectionText.findTerms(lines, Map.of("squeezer", section("squeezer")), null, ChatFormatting.BOLD);
         assertNull(lines.get(0).get(1).getTarget());
     }
 
@@ -122,7 +143,7 @@ public class TestInfoSectionText {
     public void testNoLinkToOwnSection() {
         InfoSection squeezer = section("squeezer");
         List<List<Segment>> lines = parseAll("the §lSqueezer§r");
-        InfoSectionText.findTerms(lines, Map.of("squeezer", squeezer), squeezer);
+        InfoSectionText.findTerms(lines, Map.of("squeezer", squeezer), squeezer, ChatFormatting.BOLD);
         assertNull(lines.get(0).get(1).getTarget());
     }
 

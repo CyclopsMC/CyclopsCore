@@ -1,9 +1,11 @@
 package org.cyclops.cyclopscore.infobook;
 
+import net.minecraft.ChatFormatting;
 import org.apache.commons.lang3.tuple.Pair;
 import org.cyclops.cyclopscore.datastructure.EvictingStack;
 import org.cyclops.cyclopscore.init.ModBaseNeoForge;
 
+import javax.annotation.Nullable;
 import java.util.Map;
 
 /**
@@ -39,11 +41,13 @@ public interface IInfoBook {
     }
 
     /**
-     * @return If bold terms that are named after a section or a tagged item become links to that section.
+     * @return The formatting, such as bold or a color, of terms in the text that become links
+     *         if they are named after a section or a tagged item. Null to not link terms.
      *         This only applies to books with a flow layout.
      */
-    public default boolean isLinkingBoldTerms() {
-        return false;
+    @Nullable
+    public default ChatFormatting getTermFormatting() {
+        return null;
     }
 
     /**

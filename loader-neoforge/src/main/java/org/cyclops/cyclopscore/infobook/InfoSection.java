@@ -2,6 +2,7 @@ package org.cyclops.cyclopscore.infobook;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.FormattedText;
@@ -299,7 +300,8 @@ public class InfoSection {
             localizedPages.add(Lists.newArrayList());
             links.add(Lists.newArrayList());
         }
-        Map<String, InfoSection> terms = getInfoBook().isLinkingBoldTerms() ? getRoot().getTermLinks() : Collections.emptyMap();
+        ChatFormatting termFormatting = getInfoBook().getTermFormatting();
+        Map<String, InfoSection> terms = termFormatting != null ? getRoot().getTermLinks() : Collections.emptyMap();
         for (int i = 0; i < items.size(); i++) {
             List<InfoSectionFlow.Position> positions = result.positions().get(i);
             Object source = sources.get(i);
@@ -312,7 +314,7 @@ public class InfoSection {
                 link.setLines(items.get(i).lines());
                 links.get(positions.get(0).page()).add(link);
             } else {
-                List<InfoSectionText.Line> lines = InfoSectionText.link((List<String>) source, fontRenderer, terms, this, getInfoBook().getLinkColor());
+                List<InfoSectionText.Line> lines = InfoSectionText.link((List<String>) source, fontRenderer, terms, this, getInfoBook().getLinkColor(), termFormatting);
                 for (int j = 0; j < lines.size(); j++) {
                     InfoSectionFlow.Position position = positions.get(j);
                     List<FormattedCharSequence> page = localizedPages.get(position.page());
