@@ -102,8 +102,7 @@ public class InfoSection {
             lines.append(" \n");
             linesOnPage++;
             if (linesOnPage >= maxLines) {
-                // Start at the first line of the next page
-                linesOnPage = 1;
+                linesOnPage = 0;
                 links.add(pageLinks);
                 pageLinks = Lists.newArrayListWithCapacity(maxLines);
             }
