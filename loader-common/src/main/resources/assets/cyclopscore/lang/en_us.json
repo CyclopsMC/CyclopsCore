@@ -26,6 +26,7 @@
     "infobook.cyclopscore.keybindings": "Key Bindings",
     "infobook.cyclopscore.keybinding": "Key Binding",
     "infobook.cyclopscore.external": "Web version",
+    "infobook.cyclopscore.section_index": "%s of %s",
     "gui.cyclopscore.rewards": "Rewards",
 
     "_comment": "Chat messages",

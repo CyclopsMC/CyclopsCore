@@ -30,4 +30,27 @@ public interface IInfoBook {
 
     public EvictingStack<InfoSection.Location> getHistory();
 
+    /**
+     * @return If sections place their paragraphs and appendixes in the order of the book file,
+     *         directly below each other. Otherwise, appendixes are spread over the pages after all text.
+     */
+    public default boolean isFlowLayout() {
+        return false;
+    }
+
+    /**
+     * @return If bold terms that are named after a section or a tagged item become links to that section.
+     *         This only applies to books with a flow layout.
+     */
+    public default boolean isLinkingBoldTerms() {
+        return false;
+    }
+
+    /**
+     * @return The color of links, as RGB.
+     */
+    public default int getLinkColor() {
+        return 0x00007D;
+    }
+
 }
