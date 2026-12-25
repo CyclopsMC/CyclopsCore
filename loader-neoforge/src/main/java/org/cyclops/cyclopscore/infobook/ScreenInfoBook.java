@@ -144,7 +144,8 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
 
     /**
      * @return The left, right, top and bottom edges of the left page in the gui texture that keep their size
-     *         when the page is drawn as a nine-slice. The part in between is repeated.
+     *         when the page is drawn as a nine-slice. The part in between is repeated,
+     *         so it should not contain anything that stands out, such as stains.
      */
     protected int[] getPageTextureInsets() {
         return new int[]{16, 16, 16, 16};
@@ -502,18 +503,17 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
         int[] insets = getPageTextureInsets();
         int[] sourceX = {0, insets[0], textureWidth - insets[1], textureWidth};
         int[] sourceY = {0, insets[2], textureHeight - insets[3], textureHeight};
-        int[] targetX = {0, mirrored ? insets[1] : insets[0], width - (mirrored ? insets[0] : insets[1]), width};
+        int[] targetX = {0, insets[0], width - insets[1], width};
         int[] targetY = {0, insets[2], height - insets[3], height};
         for (int column = 0; column < 3; column++) {
-            int sourceColumn = mirrored ? 2 - column : column;
             for (int row = 0; row < 3; row++) {
-                drawPageTiles(guiGraphics, x + targetX[column], y + targetY[row], targetX[column + 1] - targetX[column], targetY[row + 1] - targetY[row],
-                        sourceX[sourceColumn], sourceY[row], sourceX[sourceColumn + 1] - sourceX[sourceColumn], sourceY[row + 1] - sourceY[row], mirrored);
+                drawPageTiles(guiGraphics, x, width, targetX[column], y + targetY[row], targetX[column + 1] - targetX[column], targetY[row + 1] - targetY[row],
+                        sourceX[column], sourceY[row], sourceX[column + 1] - sourceX[column], sourceY[row + 1] - sourceY[row], mirrored);
             }
         }
     }
 
-    private void drawPageTiles(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, int u, int v, int tileWidth, int tileHeight, boolean mirrored) {
+    private void drawPageTiles(GuiGraphicsExtractor guiGraphics, int pageX, int pageWidth, int x, int y, int width, int height, int u, int v, int tileWidth, int tileHeight, boolean mirrored) {
         if (tileWidth <= 0 || tileHeight <= 0) {
             return;
         }
@@ -522,10 +522,12 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
             for (int offsetY = 0; offsetY < height; offsetY += tileHeight) {
                 int drawHeight = Math.min(tileHeight, height - offsetY);
                 if (mirrored) {
-                    guiGraphics.blit(texture, x + offsetX, y + offsetY, x + offsetX + drawWidth, y + offsetY + drawHeight,
-                            (u + tileWidth) / 256F, (u + tileWidth - drawWidth) / 256F, v / 256F, (v + drawHeight) / 256F);
+                    // The same tile as on a left page, at the opposite side of the page
+                    int tileX = pageX + pageWidth - x - offsetX - drawWidth;
+                    guiGraphics.blit(texture, tileX, y + offsetY, tileX + drawWidth, y + offsetY + drawHeight,
+                            (u + drawWidth) / 256F, u / 256F, v / 256F, (v + drawHeight) / 256F);
                 } else {
-                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + offsetX, y + offsetY, u, v, drawWidth, drawHeight, 256, 256);
+                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, pageX + x + offsetX, y + offsetY, u, v, drawWidth, drawHeight, 256, 256);
                 }
             }
         }
