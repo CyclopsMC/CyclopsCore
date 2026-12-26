@@ -1,8 +1,17 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.32.0"></a>
+## [26.1.2-1.32.0](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.10...26.1.2-1.32.0) - 2026-12-26 14:32:23
+
+### Added
+* Show advancement rewards in info books as checklist (#293)
+* Add flow layout and breadcrumbs to info books (#290)
+  This improves the display of Integrated Dynamics and EvilCraft's books.
+* Add translations through Crowdin
+
 <a name="26.1.2-1.31.10"></a>
-## [26.1.2-1.31.10](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.9...26.1.2-1.31.10) - 2026-12-24 09:58:11
+## [26.1.2-1.31.10](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.9...26.1.2-1.31.10) - 2026-12-24 09:58:11 +0100
 
 ### Fixed
 * Fix infobook factories getting lost during parallel mod setup (#281)
