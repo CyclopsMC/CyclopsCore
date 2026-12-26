@@ -19,6 +19,8 @@ import org.lwjgl.opengl.GL11;
     private final IInfoBook infoBook;
     private int page;
     private int lineStart;
+    // The amount of paragraphs that come before this appendix in the book file, or -1 if unknown.
+    private int paragraphAnchor = -1;
 
     public SectionAppendix(IInfoBook infoBook) {
         this.infoBook = infoBook;
@@ -29,6 +31,13 @@ import org.lwjgl.opengl.GL11;
      */
     public int getFullHeight() {
         return getHeight() + getOffsetY() * 2;
+    }
+
+    /**
+     * @return The height from the top of the space of this appendix to the bottom of its contents.
+     */
+    public int getContentHeight() {
+        return getHeight() + getOffsetY();
     }
 
     protected abstract int getOffsetY();

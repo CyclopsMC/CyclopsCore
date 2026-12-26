@@ -36,7 +36,7 @@ public class InfoSectionTagIndex extends InfoSection {
     }
 
     public void bakeSection(Font fontRenderer, int width, int maxLines, int lineHeight, int yOffset) {
-        if(paragraphs.size() == 0) {
+        if(paragraphs.size() == 0 && !getInfoBook().isFlowLayout()) {
             addLinks(maxLines, lineHeight, yOffset, getInfoBook().getConfigLinks());
         }
         super.bakeSection(fontRenderer, width, maxLines, lineHeight, yOffset);
@@ -44,6 +44,11 @@ public class InfoSectionTagIndex extends InfoSection {
 
     protected boolean shouldAddIndex() {
         return false;
+    }
+
+    @Override
+    protected Map<String, Pair<InfoSection, Integer>> getIndexLinks() {
+        return getInfoBook().getConfigLinks();
     }
 
     public void addSoftLinks(InfoSection section) {
