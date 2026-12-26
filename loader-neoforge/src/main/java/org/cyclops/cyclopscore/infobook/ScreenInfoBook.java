@@ -158,14 +158,14 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
      * @param lineHeight The height of a line.
      * @return The amount of lines that fit on a page.
      */
-    protected int getMaxLines(int lineHeight) {
+    protected int getMaxLines(int lineHeight) { // TODO: change default together with the flow layout in next major
         return (getGuiHeight() - 2 * getPageYOffset() - 5) / lineHeight;
     }
 
     /**
      * @return The vertical offset of section links, relative to the text.
      */
-    protected int getLinkOffsetY() {
+    protected int getLinkOffsetY() { // TODO: change default together with the flow layout in next major
         return getPageYOffset() / 2;
     }
 

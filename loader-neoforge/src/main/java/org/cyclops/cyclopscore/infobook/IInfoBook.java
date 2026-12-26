@@ -36,7 +36,7 @@ public interface IInfoBook {
      * @return If sections place their paragraphs and appendixes in the order of the book file,
      *         directly below each other. Otherwise, appendixes are spread over the pages after all text.
      */
-    public default boolean isFlowLayout() {
+    public default boolean isFlowLayout() { // TODO: make default in next major, and rm the classic layout in InfoSection
         return false;
     }
 
