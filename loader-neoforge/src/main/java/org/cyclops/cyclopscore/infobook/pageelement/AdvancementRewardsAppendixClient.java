@@ -31,7 +31,7 @@ public class AdvancementRewardsAppendixClient extends SectionAppendixClient<Adva
     private static final int COLOR_TEXT = 0xFF000000;
     private static final int COLOR_TEXT_DIMMED = 0x90000000;
     private static final int COLOR_COLLECTED = 0xFF1C6E28;
-    private static final int COLOR_REWARD_DIMMED = 0x80FFFFFF;
+    private static final float REWARD_DIMMED_ALPHA = 0.5F;
     private static final WidgetSprites BUTTON_SPRITES = new WidgetSprites(
             Identifier.withDefaultNamespace("widget/button"),
             Identifier.withDefaultNamespace("widget/button_highlighted"));
@@ -113,7 +113,7 @@ public class AdvancementRewardsAppendixClient extends SectionAppendixClient<Adva
             int rewardY = y + offsetY + rewardRows.positions()[i].y;
             reward.constructRewardClient().drawElementInner(gui, guiGraphics, rewardX, rewardY, width, height, page, mx, my, renderButtonHolders.get(appendix.getRewards()[i]));
             if (!allAdvancementsDone) {
-                guiGraphics.fill(rewardX - 2, rewardY - 2, rewardX + reward.getWidth(), rewardY + reward.getHeight(), COLOR_REWARD_DIMMED);
+                gui.drawPageOverlay(guiGraphics, rewardX - 2, rewardY - 2, reward.getWidth() + 2, reward.getHeight() + 2, REWARD_DIMMED_ALPHA);
             }
         }
         offsetY += rewardRows.height() + 1;

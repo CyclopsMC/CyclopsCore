@@ -16,6 +16,7 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -438,14 +439,14 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
      * @param mirrored    If this is a right page, which mirrors the texture of the left page.
      */
     protected void drawPage(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, boolean mirrored) {
+        drawPage(guiGraphics, x, y, width, height, mirrored, -1);
+    }
+
+    private void drawPage(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, boolean mirrored, int color) {
         int textureWidth = getTexturePageWidth();
         int textureHeight = getTexturePageHeight();
         if (width == textureWidth && height == textureHeight) {
-            if (mirrored) {
-                blitMirrored(guiGraphics, RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, width, height, 256, 256, -1);
-            } else {
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, width, height, 256, 256);
-            }
+            blitPage(guiGraphics, x, y, 0, 0, width, height, mirrored, color);
             return;
         }
 
@@ -458,12 +459,12 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
         for (int column = 0; column < 3; column++) {
             for (int row = 0; row < 3; row++) {
                 drawPageTiles(guiGraphics, x, width, targetX[column], y + targetY[row], targetX[column + 1] - targetX[column], targetY[row + 1] - targetY[row],
-                        sourceX[column], sourceY[row], sourceX[column + 1] - sourceX[column], sourceY[row + 1] - sourceY[row], mirrored);
+                        sourceX[column], sourceY[row], sourceX[column + 1] - sourceX[column], sourceY[row + 1] - sourceY[row], mirrored, color);
             }
         }
     }
 
-    private void drawPageTiles(GuiGraphicsExtractor guiGraphics, int pageX, int pageWidth, int x, int y, int width, int height, int u, int v, int tileWidth, int tileHeight, boolean mirrored) {
+    private void drawPageTiles(GuiGraphicsExtractor guiGraphics, int pageX, int pageWidth, int x, int y, int width, int height, int u, int v, int tileWidth, int tileHeight, boolean mirrored, int color) {
         if (tileWidth <= 0 || tileHeight <= 0) {
             return;
         }
@@ -471,16 +472,34 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
             int drawWidth = Math.min(tileWidth, width - offsetX);
             for (int offsetY = 0; offsetY < height; offsetY += tileHeight) {
                 int drawHeight = Math.min(tileHeight, height - offsetY);
-                if (mirrored) {
-                    // The same tile as on a left page, at the opposite side of the page
-                    int tileX = pageX + pageWidth - x - offsetX - drawWidth;
-                    guiGraphics.blit(texture, tileX, y + offsetY, tileX + drawWidth, y + offsetY + drawHeight,
-                            (u + drawWidth) / 256F, u / 256F, v / 256F, (v + drawHeight) / 256F);
-                } else {
-                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, pageX + x + offsetX, y + offsetY, u, v, drawWidth, drawHeight, 256, 256);
-                }
+                // On a right page, this is the same tile as on a left page, at the opposite side of the page
+                int tileX = mirrored ? pageX + pageWidth - x - offsetX - drawWidth : pageX + x + offsetX;
+                blitPage(guiGraphics, tileX, y + offsetY, u, v, drawWidth, drawHeight, mirrored, color);
             }
         }
+    }
+
+    private void blitPage(GuiGraphicsExtractor guiGraphics, int x, int y, int u, int v, int width, int height, boolean mirrored, int color) {
+        // A negative width in the texture mirrors it
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, mirrored ? u + width : u, v, width, height, mirrored ? -width : width, height, 256, 256, color);
+    }
+
+    /**
+     * Fade everything that has been drawn in the given area towards the page background.
+     *
+     * @param guiGraphics The gui graphics object.
+     * @param x           The left edge.
+     * @param y           The top edge.
+     * @param width       The width of the area.
+     * @param height      The height of the area.
+     * @param alpha       How much of the page is drawn over the area, between 0 and 1.
+     */
+    public void drawPageOverlay(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, float alpha) {
+        int color = ARGB.white(alpha);
+        guiGraphics.enableScissor(x, y, x + width, y + height);
+        drawPage(guiGraphics, left, top, getPageWidth(), getGuiHeight(), false, color);
+        drawPage(guiGraphics, left + getPageWidth() - 1, top, getPageWidth(), getGuiHeight(), true, color);
+        guiGraphics.disableScissor();
     }
 
     /**
