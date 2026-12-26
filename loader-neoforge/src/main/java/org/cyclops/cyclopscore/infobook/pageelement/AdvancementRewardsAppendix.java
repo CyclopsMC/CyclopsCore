@@ -1,13 +1,19 @@
 package org.cyclops.cyclopscore.infobook.pageelement;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.cyclops.cyclopscore.Reference;
+import org.cyclops.cyclopscore.client.gui.image.Image;
 import org.cyclops.cyclopscore.client.gui.image.Images;
 import org.cyclops.cyclopscore.helper.AdvancementHelpers;
 import org.cyclops.cyclopscore.helper.Helpers;
@@ -19,29 +25,45 @@ import org.cyclops.cyclopscore.infobook.InfoSection;
 import org.cyclops.cyclopscore.infobook.ScreenInfoBook;
 import org.cyclops.cyclopscore.init.ModBase;
 
-import java.awt.*;
+import java.awt.Point;
+import java.util.List;
 import java.util.Map;
 
 /**
  * An advancement rewards appendix.
+ * It lists the advancements that are required, followed by the rewards and a button to collect them.
  * @author rubensworks
  */
 public class AdvancementRewardsAppendix extends SectionAppendix {
 
     public static final int SLOT_SIZE = 16;
-    private static final int SLOT_PADDING = 2;
     public static final int MAX_WIDTH = 80;
+    private static final int PREFERRED_WIDTH = 160;
+    private static final int PADDING = 5;
+    private static final int BANNER_HEIGHT = 9;
+    private static final int ROW_HEIGHT = SLOT_SIZE + 2;
+    private static final int ROW_HEIGHT_COMPACT = 10;
+    private static final int DIVIDER_HEIGHT = 5;
+    private static final int CHECKBOX_SIZE = 7;
+    private static final int BUTTON_HEIGHT = 13;
+    private static final int BUTTON_MIN_WIDTH = 58;
+    private static final int COLOR_TEXT = 0xFF000000;
+    private static final int COLOR_TEXT_DIMMED = 0x90000000;
+    private static final int COLOR_COLLECTED = 0xFF1C6E28;
+    private static final int COLOR_REWARD_DIMMED = 0x80FFFFFF;
     private static final long ADVANCEMENT_INFO_REQUEST_TIMEOUT = 60;
 
     private static final AdvancedButtonEnum COLLECT = AdvancedButtonEnum.create();
     private final AdvancedButtonEnum[] rewards;
     private final AdvancedButtonEnum[] advancements;
-    private final Point[] rewardPositions;
+    private final RewardRows rewardRows;
 
     private final AdvancementRewards advancementRewards;
-    private final int height;
     private final boolean enableRewards;
 
+    private int width = PREFERRED_WIDTH;
+    // If advancements are shown with small icons, for pages that are too small for the regular rows
+    private boolean compact = false;
     private boolean errored = false;
     private long lastAdvancementInfoRequest = -1;
 
@@ -57,32 +79,13 @@ public class AdvancementRewardsAppendix extends SectionAppendix {
         this.advancementRewards = advancementRewards;
         rewards = new AdvancedButtonEnum[advancementRewards.getRewards().size()];
         advancements = new AdvancedButtonEnum[advancementRewards.getAdvancements().size()];
-        rewardPositions = new Point[advancementRewards.getRewards().size()];
-        int x = 0;
-        int y = 0;
-        int row_max_y = 0;
-        int max_width = 0;
-        int max_height = 0;
-
-        for (int i = 0; i < advancementRewards.getRewards().size(); i++) {
-            IReward reward = advancementRewards.getRewards().get(i);
+        for (int i = 0; i < rewards.length; i++) {
             rewards[i] = AdvancedButtonEnum.create();
-            row_max_y = Math.max(row_max_y, reward.getHeight() + SLOT_PADDING * 2);
-            if (x + reward.getWidth() > MAX_WIDTH) {
-                y += row_max_y;
-                max_width = Math.max(x, max_width);
-                max_height = Math.max(row_max_y, max_height);
-                x = 0;
-                row_max_y = 0;
-            }
-            rewardPositions[i] = new Point(x, y);
-            x += reward.getWidth();
         }
-        for (int i = 0; i < advancementRewards.getAdvancements().size(); i++) {
+        for (int i = 0; i < advancements.length; i++) {
             advancements[i] = AdvancedButtonEnum.create();
         }
-
-        height = y + Math.max(row_max_y, max_height);
+        rewardRows = RewardRows.of(advancementRewards.getRewards(), MAX_WIDTH);
 
         this.enableRewards = infoBook.getMod().getReferenceValue(ModBase.REFKEY_INFOBOOK_REWARDS);
     }
@@ -94,14 +97,33 @@ public class AdvancementRewardsAppendix extends SectionAppendix {
 
     @Override
     protected int getWidth() {
-        return MAX_WIDTH;
+        return width;
     }
 
     @Override
     protected int getHeight() {
-        int slotsPerRow = (MAX_WIDTH - SLOT_SIZE) / (SLOT_SIZE + SLOT_PADDING * 2) + 1;
-        int rows = Math.max(1, (advancementRewards.getAdvancements().size() + slotsPerRow - 1) / slotsPerRow);
-        return height + rows * (SLOT_SIZE + SLOT_PADDING * 2) + 23;
+        return getHeight(getRowHeight());
+    }
+
+    protected int getHeight(int rowHeight) {
+        return BANNER_HEIGHT + advancements.length * rowHeight + DIVIDER_HEIGHT + rewardRows.height() + 1 + BUTTON_HEIGHT + 3;
+    }
+
+    protected int getRowHeight() {
+        return compact ? ROW_HEIGHT_COMPACT : ROW_HEIGHT;
+    }
+
+    @Override
+    public void fitToPage(int maxHeight) {
+        compact = getHeight(ROW_HEIGHT) > maxHeight;
+    }
+
+    @Override
+    @OnlyIn(Dist.CLIENT)
+    public void drawScreen(ScreenInfoBook gui, GuiGraphics guiGraphics, int x, int y, int width, int height, int page, int mx, int my, boolean pre) {
+        // Pages of small books are narrower than the preferred width
+        this.width = Math.min(PREFERRED_WIDTH, width);
+        super.drawScreen(gui, guiGraphics, x, y, width, height, page, mx, my, pre);
     }
 
     protected void requestAdvancementInfo() {
@@ -116,66 +138,133 @@ public class AdvancementRewardsAppendix extends SectionAppendix {
     protected void drawElement(ScreenInfoBook gui, GuiGraphics guiGraphics, int x, int y, int width, int height, int page, int mx, int my) {
         requestAdvancementInfo();
 
-        int offsetX = 0;
-        int offsetY = 0;
-        gui.drawOuterBorder(guiGraphics, x - 1, y - 1, getWidth() + 2, getHeight() + 2, 0.5F, 0.5F, 0.5F, 0.4f);
+        Font font = gui.getFont();
+        gui.drawOuterBorder(guiGraphics, x - 1, y - 1, width + 2, height + 2, 0.5F, 0.5F, 0.5F, 0.4f);
         gui.drawTextBanner(guiGraphics, x + width / 2, y - 2);
-        gui.drawScaledCenteredString(guiGraphics, L10NHelpers.localize("gui.advancements"), x, y - 2, width, 0.9f, gui.getBannerWidth() - 6, Helpers.RGBToInt(30, 20, 120));
+        gui.drawScaledCenteredString(guiGraphics, L10NHelpers.localize("gui." + getInfoBook().getMod().getModId() + ".rewards"), x, y - 2, width, 0.9f, gui.getBannerWidth() - 6, Helpers.RGBToInt(30, 20, 120));
 
         // Draw advancements
-        offsetY += 10;
-        boolean allAchievementsValid = true;
-        for (int i = 0; i < advancementRewards.getAdvancements().size(); i++) {
+        int offsetY = BANNER_HEIGHT;
+        boolean allAdvancementsDone = true;
+        int checkboxX = x + width - PADDING - CHECKBOX_SIZE;
+        for (int i = 0; i < advancements.length; i++) {
             ResourceLocation advancementId = advancementRewards.getAdvancements().get(i);
             AdvancementHolder advancement = AdvancementHelpers.getAdvancement(Dist.CLIENT, advancementId);
-            if (offsetX + SLOT_SIZE > MAX_WIDTH) {
-                offsetY += SLOT_SIZE + SLOT_PADDING * 2;
-                offsetX = 0;
-            }
-            if (advancement == null) {
-                allAchievementsValid = false;
-                Images.LOCKED.draw(guiGraphics, x + offsetX + 2, y + offsetY + 1);
+            DisplayInfo display = advancement == null ? null : advancement.value().display().orElse(null);
+            boolean done = advancement != null && AdvancementHelpers.hasAdvancementUnlocked(Minecraft.getInstance().player, advancementId);
+            allAdvancementsDone &= done;
+
+            // Icons are drawn at half their size in compact rows
+            float iconScale = compact ? 0.5F : 1;
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(x + PADDING, y + offsetY + (compact ? 1 : 0), 0);
+            guiGraphics.pose().scale(iconScale, iconScale, 1);
+            String title;
+            if (display == null) {
+                Images.LOCKED.draw(guiGraphics, 3, 1);
+                title = L10NHelpers.localize("gui." + Reference.MOD_ID + ".rewards.undiscovered");
             } else {
-                int finalOffsetX = offsetX;
-                int finalOffsetY = offsetY;
-                advancement.value().display().ifPresent(display -> RecipeAppendix.renderItemForButton(gui, guiGraphics, x + finalOffsetX, y + finalOffsetY, display.getIcon(), mx, my, true, null));
-                if (AdvancementHelpers.hasAdvancementUnlocked(Minecraft.getInstance().player, advancementId)) {
-                    Images.OK.draw(guiGraphics, x + offsetX + 1, y + offsetY + 2);
-                } else {
-                    allAchievementsValid = false;
-                }
+                RecipeAppendix.renderItemForButton(gui, guiGraphics, 0, 0, display.getIcon(), mx, my, false, null);
+                title = display.getTitle().getString();
             }
-            renderButtonHolders.get(advancements[i]).update(x + offsetX, y + offsetY, Component.literal(""), null, gui);
-            offsetX += SLOT_SIZE + SLOT_PADDING * 2;
+            guiGraphics.pose().popPose();
+            int textX = x + PADDING + (int) (SLOT_SIZE * iconScale) + 5;
+            int textY = y + offsetY + (getRowHeight() - font.lineHeight) / 2 + 1;
+            guiGraphics.drawString(font, fitText(font, title, checkboxX - 3 - textX), textX, textY, done ? COLOR_TEXT : COLOR_TEXT_DIMMED, false);
+            drawCheckbox(guiGraphics, checkboxX, textY, done);
+
+            AdvancedButton button = renderButtonHolders.get(advancements[i]);
+            button.update(x + PADDING, y + offsetY, Component.literal(""), null, gui);
+            button.setWidth(width - 2 * PADDING);
+            button.setHeight(getRowHeight());
+            offsetY += getRowHeight();
         }
 
-        boolean taken = advancementRewards.isObtained(Minecraft.getInstance().player);
-
-        // Draw rewards button with fancy hover effect
-        offsetY += SLOT_SIZE + SLOT_PADDING * 2 + 6;
-        gui.drawTextBanner(guiGraphics, x + width / 2, y - 2 + offsetY);
-        boolean hovering = mx > x && mx < x + getWidth() && my > y + offsetY - 10 && my < y + offsetY + 5;
-        gui.drawScaledCenteredString(guiGraphics, L10NHelpers.localize("gui." + getInfoBook().getMod().getModId() + ".rewards"), x, y - 2 + offsetY, width, 0.9f, gui.getBannerWidth() - 6, Helpers.RGBToInt(30, 20, 120));
-        renderButtonHolders.get(COLLECT).update(x, y - 8 + offsetY, Component.literal(""), null, gui);
-        if (allAchievementsValid && !taken) {
-            float g = hovering ? 1.0F : (((float) (gui.getTick() % 20)) / 20) * 0.4F + 0.6F;
-            float r = hovering ? 0.2F : 0.7F;
-            float b = hovering ? 0.2F : 0.7F;
-            Images.ARROW_DOWN.drawWithColor(guiGraphics, x, y + offsetY - 11, r, g, b, 1);
-            Images.ARROW_DOWN.drawWithColor(guiGraphics, x + 60, y + offsetY - 11, r, g, b, 1);
-
-        }
-        offsetY += 10;
+        offsetY += 1;
+        guiGraphics.fill(x + PADDING + 3, y + offsetY, x + width - PADDING - 3, y + offsetY + 1, 0x40000000);
+        offsetY += DIVIDER_HEIGHT - 1;
 
         // Draw rewards
-        for (int i = 0; i < advancementRewards.getRewards().size(); i++) {
-            advancementRewards.getRewards().get(i).drawElementInner(gui, guiGraphics, x + rewardPositions[i].x, y + rewardPositions[i].y + offsetY, width, height, page, mx, my, renderButtonHolders.get(rewards[i]));
-            if (taken) {
-                Images.OK.draw(guiGraphics, x + rewardPositions[i].x + 1, y + rewardPositions[i].y + offsetY + 2);
-            } else if (!allAchievementsValid) {
-                Images.ERROR.draw(guiGraphics, x + rewardPositions[i].x + 1, y + rewardPositions[i].y + offsetY + 2);
+        boolean taken = advancementRewards.isObtained(Minecraft.getInstance().player);
+        for (int i = 0; i < rewards.length; i++) {
+            IReward reward = advancementRewards.getRewards().get(i);
+            int rewardX = x + (width - rewardRows.rowWidths().get(rewardRows.rows()[i])) / 2 + rewardRows.positions()[i].x + 2;
+            int rewardY = y + offsetY + rewardRows.positions()[i].y;
+            reward.drawElementInner(gui, guiGraphics, rewardX, rewardY, width, height, page, mx, my, renderButtonHolders.get(rewards[i]));
+            if (!allAdvancementsDone) {
+                // Only covers what has been drawn in front of the page
+                guiGraphics.fill(RenderType.guiGhostRecipeOverlay(), rewardX - 2, rewardY - 2, rewardX + reward.getWidth(), rewardY + reward.getHeight(), COLOR_REWARD_DIMMED);
             }
         }
+        offsetY += rewardRows.height() + 1;
+
+        drawCollectButton(gui, guiGraphics, x, y + offsetY, width, mx, my, allAdvancementsDone, taken);
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    protected void drawCollectButton(ScreenInfoBook gui, GuiGraphics guiGraphics, int x, int y, int width, int mx, int my, boolean enabled, boolean taken) {
+        Font font = gui.getFont();
+        String prefix = "gui." + getInfoBook().getMod().getModId() + ".rewards.";
+        String label = L10NHelpers.localize(prefix + (taken ? "collected" : "collect"));
+        int labelWidth = font.width(label);
+        int labelY = y + (BUTTON_HEIGHT - font.lineHeight) / 2 + 1;
+        int buttonWidth = Math.max(BUTTON_MIN_WIDTH, labelWidth + 12);
+        int buttonX = x + (width - buttonWidth) / 2;
+
+        AdvancedButton button = renderButtonHolders.get(COLLECT);
+        button.update(buttonX, y, Component.literal(""), null, gui);
+        button.setWidth(buttonWidth);
+        button.setHeight(BUTTON_HEIGHT);
+
+        if (taken) {
+            int labelX = x + (width - labelWidth - 9) / 2;
+            drawHalfSize(guiGraphics, Images.OK, labelX, labelY);
+            guiGraphics.drawString(font, label, labelX + 9, labelY, COLOR_COLLECTED, false);
+            return;
+        }
+
+        int color = enabled ? 0xFF000000 | getInfoBook().getLinkColor() : COLOR_TEXT_DIMMED;
+        if (enabled) {
+            boolean hovering = mx >= buttonX && mx < buttonX + buttonWidth && my >= y && my < y + BUTTON_HEIGHT;
+            // The button pulses until it is hovered
+            int alpha = hovering ? 0xC0 : 0x40 + Math.abs(10 - gui.getTick() % 20) * 6;
+            guiGraphics.fill(buttonX, y, buttonX + buttonWidth, y + BUTTON_HEIGHT, alpha << 24 | 0xFFFFFF);
+        }
+        int frameColor = enabled ? color : 0x60000000;
+        guiGraphics.fill(buttonX - 1, y - 1, buttonX + buttonWidth + 1, y, frameColor);
+        guiGraphics.fill(buttonX - 1, y + BUTTON_HEIGHT, buttonX + buttonWidth + 1, y + BUTTON_HEIGHT + 1, frameColor);
+        guiGraphics.fill(buttonX - 1, y, buttonX, y + BUTTON_HEIGHT, frameColor);
+        guiGraphics.fill(buttonX + buttonWidth, y, buttonX + buttonWidth + 1, y + BUTTON_HEIGHT, frameColor);
+        guiGraphics.drawString(font, label, x + (width - labelWidth) / 2 + 1, labelY, color, false);
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    protected void drawCheckbox(GuiGraphics guiGraphics, int x, int y, boolean checked) {
+        int end = CHECKBOX_SIZE - 1;
+        guiGraphics.fill(x, y, x + CHECKBOX_SIZE, y + 1, COLOR_TEXT_DIMMED);
+        guiGraphics.fill(x, y + end, x + CHECKBOX_SIZE, y + CHECKBOX_SIZE, COLOR_TEXT_DIMMED);
+        guiGraphics.fill(x, y + 1, x + 1, y + end, COLOR_TEXT_DIMMED);
+        guiGraphics.fill(x + end, y + 1, x + CHECKBOX_SIZE, y + end, COLOR_TEXT_DIMMED);
+        if (checked) {
+            drawHalfSize(guiGraphics, Images.OK, x, y);
+        }
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    protected static void drawHalfSize(GuiGraphics guiGraphics, Image image, int x, int y) {
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(x, y, 0);
+        guiGraphics.pose().scale(0.5F, 0.5F, 1);
+        image.draw(guiGraphics, 0, 0);
+        guiGraphics.pose().popPose();
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    protected static String fitText(Font font, String text, int width) {
+        if (font.width(text) <= width) {
+            return text;
+        }
+        return font.plainSubstrByWidth(text, width - font.width("…")) + "…";
     }
 
     @Override
@@ -206,6 +295,40 @@ public class AdvancementRewardsAppendix extends SectionAppendix {
             renderButtonHolders.put(advancements[i], new AdvancementButton(advancementRewards.getAdvancements().get(i)));
         }
         infoSection.addAdvancedButtons(getPage(), renderButtonHolders.values());
+    }
+
+    /**
+     * The rewards, divided over rows.
+     *
+     * @param positions The position of each reward, relative to the start of its row and the top of the first row.
+     * @param rows      The row of each reward.
+     * @param rowWidths The width of each row.
+     * @param height    The height of all rows.
+     */
+    public record RewardRows(Point[] positions, int[] rows, List<Integer> rowWidths, int height) {
+        public static RewardRows of(List<IReward> rewards, int maxWidth) {
+            Point[] positions = new Point[rewards.size()];
+            int[] rows = new int[rewards.size()];
+            List<Integer> rowWidths = Lists.newArrayList();
+            int x = 0;
+            int y = 0;
+            int rowHeight = 0;
+            for (int i = 0; i < rewards.size(); i++) {
+                IReward reward = rewards.get(i);
+                if (x > 0 && x + reward.getWidth() > maxWidth) {
+                    rowWidths.add(x);
+                    y += rowHeight;
+                    x = 0;
+                    rowHeight = 0;
+                }
+                positions[i] = new Point(x, y);
+                rows[i] = rowWidths.size();
+                x += reward.getWidth();
+                rowHeight = Math.max(rowHeight, reward.getHeight());
+            }
+            rowWidths.add(x);
+            return new RewardRows(positions, rows, rowWidths, y + rowHeight);
+        }
     }
 
 }

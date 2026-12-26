@@ -275,6 +275,9 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
             }
             for (AdvancedButton advancedButton : infoBook.getCurrentSection().getAdvancedButtons(innerPage)) {
                 advancedButton.setOnPress((button) -> {
+                    if (((AdvancedButton) button).getTarget() == null) {
+                        return;
+                    }
                     goToLastPage = false;
                     nextSection = ((AdvancedButton) button).getTarget();
                     nextPage = 0;

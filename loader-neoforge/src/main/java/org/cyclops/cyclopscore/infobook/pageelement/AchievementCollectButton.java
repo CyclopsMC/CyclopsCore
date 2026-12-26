@@ -48,16 +48,7 @@ public class AchievementCollectButton extends AdvancedButton {
         guiGraphics.pose().pushPose();
         if(mx >= getX() && my >= getY() && mx <= getX() + width && my <= getY() + height) {
             List<FormattedCharSequence> lines = Lists.newArrayList();
-            if (advancementRewards.isObtained(Minecraft.getInstance().player)) {
-                lines.add(FormattedCharSequence.forward(
-                        L10NHelpers.localize("gui." + getInfoBook().getMod().getModId() + ".rewards.collected"),
-                        Style.EMPTY.withItalic(true)
-                ));
-            } else {
-                lines.add(FormattedCharSequence.forward(
-                        L10NHelpers.localize("gui." + getInfoBook().getMod().getModId() + ".rewards.collect"),
-                        Style.EMPTY.withBold(true)
-                ));
+            if (!advancementRewards.isObtained(Minecraft.getInstance().player)) {
                 boolean canObtain = true;
                 for (IReward reward : advancementRewards.getRewards()) {
                     if (!reward.canObtain(Minecraft.getInstance().player)) {

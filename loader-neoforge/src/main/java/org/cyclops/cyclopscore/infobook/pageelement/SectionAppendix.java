@@ -40,6 +40,14 @@ import org.lwjgl.opengl.GL11;
         return getHeight() + getOffsetY();
     }
 
+    /**
+     * Called before this appendix is placed on a page, so that it can adapt its size.
+     * @param maxHeight The height that is available for the contents of this appendix on an empty page.
+     */
+    public void fitToPage(int maxHeight) {
+
+    }
+
     protected abstract int getOffsetY();
     protected abstract int getWidth();
     protected abstract int getHeight();

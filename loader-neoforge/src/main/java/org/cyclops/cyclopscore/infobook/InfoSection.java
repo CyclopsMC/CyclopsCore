@@ -163,6 +163,10 @@ public class InfoSection {
      * @param yOffset The y gui offset.
      */
     public void bakeSection(Font fontRenderer, int width, int maxLines, int lineHeight, int yOffset) {
+        int appendixPadding = getInfoBook().isFlowLayout() ? APPENDIX_FLOW_PADDING_TOP + APPENDIX_FLOW_PADDING_BOTTOM : 0;
+        for (SectionAppendix appendix : appendixes) {
+            appendix.fitToPage(maxLines * lineHeight - appendixPadding);
+        }
         if (getInfoBook().isFlowLayout()) {
             bakeSectionFlow(fontRenderer, width, maxLines, lineHeight, yOffset);
             return;

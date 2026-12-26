@@ -36,7 +36,7 @@ public class AdvancementButton extends AdvancedButton {
     public void renderTooltip(GuiGraphics guiGraphics, Font font, int mx, int my) {
         super.renderTooltip(guiGraphics, font, mx, my);
         guiGraphics.pose().pushPose();
-        if(mx >= getX() && my >= getY() && mx <= getX() + AdvancementRewardsAppendix.SLOT_SIZE && my <= getY() + AdvancementRewardsAppendix.SLOT_SIZE) {
+        if (isHover(mx, my)) {
             List<FormattedCharSequence> lines = Lists.newArrayList();
             AdvancementHolder advancement = AdvancementHelpers.getAdvancement(Dist.CLIENT, advancementId);
             if (advancement != null) {
