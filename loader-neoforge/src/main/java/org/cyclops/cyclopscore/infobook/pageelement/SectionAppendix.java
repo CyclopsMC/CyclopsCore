@@ -15,6 +15,7 @@ public abstract class SectionAppendix<C extends SectionAppendixClient<?>> {
     private final IInfoBook infoBook;
     private int page;
     private int lineStart;
+    private int paragraphAnchor = -1;
     private C sectionAppendixClient;
 
     public SectionAppendix(IInfoBook infoBook) throws InfoBookParser.InvalidAppendixException {
@@ -29,6 +30,21 @@ public abstract class SectionAppendix<C extends SectionAppendixClient<?>> {
      */
     public int getFullHeight() {
         return getHeight() + getOffsetY() * 2;
+    }
+
+    /**
+     * @return The height from the top of the space of this appendix to the bottom of its contents.
+     */
+    public int getContentHeight() {
+        return getHeight() + getOffsetY();
+    }
+
+    /**
+     * Called before this appendix is placed on a page, so that it can adapt its size.
+     * @param maxHeight The height that is available for the contents of this appendix on an empty page.
+     */
+    public void fitToPage(int maxHeight) {
+
     }
 
     protected abstract int getOffsetY();
@@ -70,6 +86,17 @@ public abstract class SectionAppendix<C extends SectionAppendixClient<?>> {
 
     public void setLineStart(int lineStart) {
         this.lineStart = lineStart;
+    }
+
+    /**
+     * @return The amount of paragraphs that come before this appendix in the book file, or -1 if unknown.
+     */
+    public int getParagraphAnchor() {
+        return this.paragraphAnchor;
+    }
+
+    public void setParagraphAnchor(int paragraphAnchor) {
+        this.paragraphAnchor = paragraphAnchor;
     }
 
     public boolean equals(final Object o) {

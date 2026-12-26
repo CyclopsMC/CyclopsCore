@@ -561,6 +561,7 @@ public class InfoBookParser {
         ArrayList<String> paragraphList = Lists.newArrayListWithCapacity(paragraphs.getLength());
         ArrayList<SectionAppendix> appendixList = Lists.newArrayListWithCapacity(appendixes.getLength());
         ArrayList<String> tagList = Lists.newArrayListWithCapacity(tags.getLength());
+        Map<Element, Integer> paragraphAnchors = getParagraphAnchors(sectionElement);
         String sectionName = sectionElement.getAttribute("name");
         InfoSection section = createSection(infoBook, parent, childIndex, sectionElement.getAttribute("type"),
                 sectionName, paragraphList, appendixList, tagList, modSection);
@@ -617,6 +618,7 @@ public class InfoBookParser {
                     Element appendix = (Element) appendixes.item(j);
                     SectionAppendix sectionAppendix = createAppendix(infoBook, appendix.getAttribute("type"), appendix);
                     if (sectionAppendix != null) {
+                        sectionAppendix.setParagraphAnchor(paragraphAnchors.getOrDefault(appendix, -1));
                         appendixList.add(sectionAppendix);
                     }
                 } catch (InvalidAppendixException e) {
@@ -631,7 +633,10 @@ public class InfoBookParser {
                 if (Strings.isEmpty(factoryType)) factoryType = "default";
                 if (Strings.isNotEmpty(factoryType)) {
                     try {
-                        appendixList.addAll(createAppendixes(infoBook, factoryType, appendixListNode));
+                        for (SectionAppendix sectionAppendix : createAppendixes(infoBook, factoryType, appendixListNode)) {
+                            sectionAppendix.setParagraphAnchor(paragraphAnchors.getOrDefault(appendixListNode, -1));
+                            appendixList.add(sectionAppendix);
+                        }
                     } catch (InvalidAppendixException e) {
                         // Skip this appendix.
                         e.setState(infoBook, parent);
@@ -642,6 +647,25 @@ public class InfoBookParser {
         }
 
         return section;
+    }
+
+    /**
+     * @param sectionElement A section.
+     * @return For each appendix and appendix list in the section, the amount of paragraphs that come before it.
+     */
+    protected static Map<Element, Integer> getParagraphAnchors(Element sectionElement) {
+        Map<Element, Integer> anchors = Maps.newIdentityHashMap();
+        NodeList elements = sectionElement.getElementsByTagName("*");
+        int paragraphs = 0;
+        for (int i = 0; i < elements.getLength(); i++) {
+            Element element = (Element) elements.item(i);
+            switch (element.getTagName()) {
+                case "paragraph" -> paragraphs++;
+                case "appendix", "appendix_list" -> anchors.put(element, paragraphs);
+                default -> { }
+            }
+        }
+        return anchors;
     }
 
     protected static InfoSection createSection(IInfoBook infoBook, InfoSection parent, int childIndex, String type, String translationKey,

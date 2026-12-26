@@ -2,6 +2,7 @@ package org.cyclops.cyclopscore.infobook;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.FormattedText;
@@ -27,6 +28,9 @@ public class InfoSection {
     //public static final int Y_OFFSET = 16;
     private static final int TITLE_LINES = 4;
     private static final int APPENDIX_OFFSET_LINE = 1;
+    // In the flow layout, the room above an appendix for its banner, and below it for its border.
+    private static final int APPENDIX_FLOW_PADDING_TOP = 5;
+    private static final int APPENDIX_FLOW_PADDING_BOTTOM = 6;
     private static final int LINK_INDENT = 8;
 
     private final IInfoBook infoBook;
@@ -43,6 +47,10 @@ public class InfoSection {
     private int pages;
     private List<List<FormattedCharSequence>> localizedPages;
     private Map<Integer, List<AdvancedButton>> advancedButtons = Maps.newHashMap();
+    private Map<Integer, List<TextLink>> textLinks = Maps.newHashMap();
+    // Only set on the root section
+    private Map<String, InfoSection> termLinks;
+    private Language termLinksLanguage;
 
     public InfoSection(IInfoBook infoBook, InfoSection parent, int childIndex, String translationKey,
                        List<String> paragraphs, List<SectionAppendix> appendixes, ArrayList<String> tagList, ModBaseNeoForge<?> mod) {
@@ -109,6 +117,19 @@ public class InfoSection {
         return true;
     }
 
+    /**
+     * @return The links to show when this section has no paragraphs, by translation key.
+     *         The values are the link target and its indent.
+     */
+    protected Map<String, Pair<InfoSection, Integer>> getIndexLinks() {
+        // linkedmap to make sure the contents are sorted by insertion order.
+        Map<String, Pair<InfoSection, Integer>> softLinks = Maps.newLinkedHashMap();
+        if (shouldAddIndex()) {
+            constructAllLinks(this, softLinks, 0, 2);
+        }
+        return softLinks;
+    }
+
     protected static void constructAllLinks(InfoSection root, Map<String, Pair<InfoSection, Integer>> softLinks, int indent, int maxDepth) {
         for (InfoSection section : root.sections) {
             softLinks.put(section.getTranslationKey(), Pair.of(section, indent));
@@ -129,11 +150,17 @@ public class InfoSection {
      * @param yOffset      The y gui offset.
      */
     public void bakeSection(Font fontRenderer, int width, int maxLines, int lineHeight, int yOffset) {
+        int appendixPadding = getInfoBook().isFlowLayout() ? APPENDIX_FLOW_PADDING_TOP + APPENDIX_FLOW_PADDING_BOTTOM : 0;
+        for (SectionAppendix appendix : appendixes) {
+            appendix.fitToPage(maxLines * lineHeight - appendixPadding);
+        }
+        if (getInfoBook().isFlowLayout()) {
+            bakeSectionFlow(fontRenderer, width, maxLines, lineHeight, yOffset);
+            return;
+        }
+
         if (paragraphs.size() == 0 && shouldAddIndex()) {
-            // linkedmap to make sure the contents are sorted by insertion order.
-            Map<String, Pair<InfoSection, Integer>> softLinks = Maps.newLinkedHashMap();
-            constructAllLinks(this, softLinks, 0, 2);
-            addLinks(maxLines, lineHeight, yOffset, softLinks);
+            addLinks(maxLines, lineHeight, yOffset, getIndexLinks());
         }
 
         // Localize paragraphs and fit them into materialized paragraphs.
@@ -223,12 +250,157 @@ public class InfoSection {
         }
     }
 
+    /**
+     * Place all paragraphs, links and appendixes below each other, in the order of the book file.
+     *
+     * @param fontRenderer The font renderer.
+     * @param width        Section width
+     * @param maxLines     The maximum amount of lines per page.
+     * @param lineHeight   The line height.
+     * @param yOffset      The y gui offset.
+     */
+    protected void bakeSectionFlow(Font fontRenderer, int width, int maxLines, int lineHeight, int yOffset) {
+        List<InfoSectionFlow.Item> items = Lists.newArrayList();
+        List<Object> sources = Lists.newArrayList();
+        if (paragraphs.isEmpty()) {
+            for (Map.Entry<String, Pair<InfoSection, Integer>> entry : getIndexLinks().entrySet()) {
+                String label = formatString(IModHelpers.get().getL10NHelpers().localize(entry.getKey()));
+                int lines = fontRenderer.getSplitter().splitLines(FormattedText.of(label), Math.max(1, width - entry.getValue().getRight()), Style.EMPTY).size();
+                items.add(InfoSectionFlow.Item.row(Math.max(1, lines)));
+                sources.add(entry);
+            }
+        }
+        for (int i = 0; i <= paragraphs.size(); i++) {
+            for (SectionAppendix<?> appendix : appendixes) {
+                int anchor = appendix.getParagraphAnchor();
+                if (anchor < 0 || anchor > paragraphs.size()) {
+                    anchor = paragraphs.size();
+                }
+                if (anchor == i) {
+                    items.add(InfoSectionFlow.Item.block(getAppendixFlowLines(appendix, lineHeight)));
+                    sources.add(appendix);
+                }
+            }
+            if (i < paragraphs.size()) {
+                List<String> lines = wrapRaw(fontRenderer, FormattedText.of(formatString(IModHelpers.get().getL10NHelpers().localize(paragraphs.get(i)))), width);
+                items.add(InfoSectionFlow.Item.text(lines.size()));
+                sources.add(lines);
+            }
+        }
+
+        int titleLines = isTitlePage(0) ? TITLE_LINES : 0;
+        if (titleLines > 0 && !sources.isEmpty() && sources.getFirst() instanceof SectionAppendix<?>) {
+            titleLines++;
+        }
+        InfoSectionFlow.Result result = InfoSectionFlow.paginate(items, maxLines, titleLines);
+        pages = result.pages();
+        localizedPages = Lists.newArrayList();
+        links = Lists.newArrayList();
+        textLinks = Maps.newHashMap();
+        for (int i = 0; i < pages; i++) {
+            localizedPages.add(Lists.newArrayList());
+            links.add(Lists.newArrayList());
+        }
+        ChatFormatting termFormatting = getInfoBook().getTermFormatting();
+        Map<String, InfoSection> terms = termFormatting != null ? getRoot().getTermLinks() : Collections.emptyMap();
+        Style linkStyle = Style.EMPTY.withColor(getInfoBook().getLinkColor()).withUnderlined(getInfoBook().isLinkUnderlined());
+        for (int i = 0; i < items.size(); i++) {
+            List<InfoSectionFlow.Position> positions = result.positions().get(i);
+            Object source = sources.get(i);
+            if (source instanceof SectionAppendix<?> appendix) {
+                appendix.setPage(positions.get(0).page());
+                appendix.setLineStart(positions.get(0).line());
+            } else if (source instanceof Map.Entry<?, ?>) {
+                Map.Entry<String, Pair<InfoSection, Integer>> entry = (Map.Entry<String, Pair<InfoSection, Integer>>) source;
+                HyperLink link = new HyperLink(entry.getValue().getRight(), yOffset + positions.get(0).line() * lineHeight, entry.getValue().getLeft(), entry.getKey());
+                link.setLines(items.get(i).lines());
+                links.get(positions.get(0).page()).add(link);
+            } else {
+                List<InfoSectionText.Line> lines = InfoSectionText.link((List<String>) source, fontRenderer, terms, this, linkStyle, termFormatting);
+                for (int j = 0; j < lines.size(); j++) {
+                    InfoSectionFlow.Position position = positions.get(j);
+                    List<FormattedCharSequence> page = localizedPages.get(position.page());
+                    while (page.size() < position.line()) {
+                        page.add(FormattedCharSequence.EMPTY);
+                    }
+                    page.add(lines.get(j).text());
+                    for (InfoSectionText.Link link : lines.get(j).links()) {
+                        textLinks.computeIfAbsent(position.page(), page_ -> Lists.newArrayList())
+                                .add(new TextLink(link.x(), position.line(), link.width(), link.target()));
+                    }
+                }
+            }
+        }
+
+        // Bake appendix contents
+        advancedButtons.clear();
+        for (SectionAppendix appendix : appendixes) {
+            appendix.preBakeElement(this);
+            appendix.bakeElement(this);
+        }
+    }
+
+    protected InfoSection getRoot() {
+        InfoSection root = this;
+        while (!root.isRoot()) {
+            root = root.getParent();
+        }
+        return root;
+    }
+
+    /**
+     * @return The sections that terms in the text can link to, by lowercase term.
+     *         These are the tagged items and all sections with a unique title.
+     */
+    protected Map<String, InfoSection> getTermLinks() {
+        if (termLinks == null || termLinksLanguage != Language.getInstance()) {
+            termLinksLanguage = Language.getInstance();
+            termLinks = Maps.newHashMap();
+            Set<String> ambiguous = new HashSet<>();
+            collectTitles(this, termLinks, ambiguous);
+            termLinks.keySet().removeAll(ambiguous);
+            for (Map.Entry<String, Pair<InfoSection, Integer>> entry : getInfoBook().getConfigLinks().entrySet()) {
+                termLinks.put(InfoSectionText.normalizeTerm(IModHelpers.get().getL10NHelpers().localize(entry.getKey())), entry.getValue().getLeft());
+            }
+            termLinks.remove("");
+        }
+        return termLinks;
+    }
+
+    private static void collectTitles(InfoSection section, Map<String, InfoSection> titles, Set<String> ambiguous) {
+        if (!section.isRoot() && section.getTranslationKey() != null) {
+            String title = InfoSectionText.normalizeTerm(section.getLocalizedTitle());
+            if (titles.put(title, section) != null) {
+                ambiguous.add(title);
+            }
+        }
+        for (InfoSection subSection : section.sections) {
+            collectTitles(subSection, titles, ambiguous);
+        }
+    }
+
     // Adapted from Font#trimStringToWidth
     // The problem with the vanilla implementation is that it doesn't handle formatting well across multiple lines, see https://github.com/CyclopsMC/IntegratedDynamics/issues/1078
     // What we do here, is clear the forced Style's on each line, and instead apply the raw string-based formatting codes directly.
     protected static List<FormattedCharSequence> trimStringToWidth(Font fontRenderer, FormattedText text, int width) {
-        List<FormattedText> textLines = fontRenderer.getSplitter().splitLines(text, width, Style.EMPTY);
         List<FormattedCharSequence> formattedLines = Lists.newArrayList();
+        for (String line : wrapRaw(fontRenderer, text, width)) {
+            formattedLines.add(Language.getInstance().getVisualOrder(FormattedText.of(line)));
+        }
+        return formattedLines;
+    }
+
+    /**
+     * Wrap the given text into lines, where each line starts with the formatting codes that are active at that point.
+     *
+     * @param fontRenderer The font renderer.
+     * @param text         Text with string-based formatting codes.
+     * @param width        The maximum line width.
+     * @return The lines, with string-based formatting codes.
+     */
+    protected static List<String> wrapRaw(Font fontRenderer, FormattedText text, int width) {
+        List<FormattedText> textLines = fontRenderer.getSplitter().splitLines(text, width, Style.EMPTY);
+        List<String> formattedLines = Lists.newArrayList();
 
         // Keep a memory of active formatting flags, which persists across lines
         Map<Character, Boolean> activeFlags = Maps.newHashMap();
@@ -237,20 +409,14 @@ public class InfoSection {
             String textLineRaw = textLine.getString();
 
             // Clear the Style formatting, and instead prepend the currently active raw string-based formatting codes.
-            Character finalActiveColor = activeColor;
-            Optional<FormattedText> textLineUnformatted = textLine.visit((style, string) -> {
-                if (!activeFlags.isEmpty()) {
-                    string = activeFlags.keySet().stream().map(character -> "§" + character).collect(Collectors.joining()) + string;
-                }
-                if (finalActiveColor != null) {
-                    string = "§" + finalActiveColor + string;
-                }
-                return Optional.of(FormattedText.of(string, Style.EMPTY));
-            }, Style.EMPTY);
-            if (textLineUnformatted.isPresent()) {
-                textLine = textLineUnformatted.get();
+            String line = textLineRaw;
+            if (!activeFlags.isEmpty()) {
+                line = activeFlags.keySet().stream().map(character -> "§" + character).collect(Collectors.joining()) + line;
             }
-            formattedLines.add(Language.getInstance().getVisualOrder(textLine));
+            if (activeColor != null) {
+                line = "§" + activeColor + line;
+            }
+            formattedLines.add(line);
 
             // Loop over each character of the current line, and save the active formatting flags in memory, so that they can be re-applied on the next line.
             for (int charPos = 0; charPos < textLineRaw.length(); charPos++) {
@@ -258,6 +424,8 @@ public class InfoSection {
                     charPos++;
                     char character = textLineRaw.charAt(charPos);
                     if (Character.isDigit(character) || character == 'a' || character == 'b' || character == 'c' || character == 'e' || character == 'f') {
+                        // A color also ends all other formatting
+                        activeFlags.clear();
                         if (character == '0') {
                             activeColor = null;
                         } else {
@@ -265,6 +433,7 @@ public class InfoSection {
                         }
                     } else if (character == 'r') {
                         activeFlags.clear();
+                        activeColor = null;
                     } else {
                         activeFlags.put(character, true);
                     }
@@ -393,12 +562,31 @@ public class InfoSection {
         return new InfoSection.Location(page, this);
     }
 
+    protected static int getAppendixFlowLines(SectionAppendix appendix, int lineHeight) {
+        return (int) Math.ceil((double) (APPENDIX_FLOW_PADDING_TOP + appendix.getContentHeight() + APPENDIX_FLOW_PADDING_BOTTOM) / lineHeight);
+    }
+
     protected static int getAppendixOffsetLine(Font fontRenderer, SectionAppendix appendix) {
-        return getFontHeight(fontRenderer) * appendix.getLineStart();
+        int lineHeight = getFontHeight(fontRenderer);
+        int offset = lineHeight * appendix.getLineStart();
+        if (appendix.getInfoBook().isFlowLayout()) {
+            // The room that is left in the last line is divided over the top and bottom
+            int spare = getAppendixFlowLines(appendix, lineHeight) * lineHeight - APPENDIX_FLOW_PADDING_TOP - appendix.getContentHeight() - APPENDIX_FLOW_PADDING_BOTTOM;
+            offset += APPENDIX_FLOW_PADDING_TOP + spare / 2;
+        }
+        return offset;
     }
 
     public ArrayList<String> getTags() {
         return tagList;
+    }
+
+    /**
+     * @param page A page.
+     * @return The links inside the text of the given page.
+     */
+    public List<TextLink> getTextLinks(int page) {
+        return textLinks.getOrDefault(page, Collections.emptyList());
     }
 
     public List<AdvancedButton> getAdvancedButtons(int page) {
@@ -430,6 +618,17 @@ public class InfoSection {
 
     public String getTranslationKey() {
         return this.translationKey;
+    }
+
+    /**
+     * A link inside the text of a page.
+     *
+     * @param x      The x offset in the page.
+     * @param line   The line in the page.
+     * @param width  The width of the linked text.
+     * @param target The section to link to.
+     */
+    public record TextLink(int x, int line, int width, InfoSection target) {
     }
 
     public static class Location {

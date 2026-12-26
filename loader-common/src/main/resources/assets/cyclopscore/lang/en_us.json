@@ -26,7 +26,13 @@
     "infobook.cyclopscore.keybindings": "Key Bindings",
     "infobook.cyclopscore.keybinding": "Key Binding",
     "infobook.cyclopscore.external": "Web version",
+    "infobook.cyclopscore.section_index": "%s of %s",
+    "infobook.cyclopscore.home": "Home",
     "gui.cyclopscore.rewards": "Rewards",
+    "gui.cyclopscore.rewards.collect": "Collect",
+    "gui.cyclopscore.rewards.collected": "Collected",
+    "gui.cyclopscore.rewards.collectFailure": "Can't collect rewards, is your inventory full?",
+    "gui.cyclopscore.rewards.undiscovered": "Not discovered yet",
 
     "_comment": "Chat messages",
     "chat.cyclopscore.command.invalidArguments": "Invalid Arguments",
