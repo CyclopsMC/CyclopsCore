@@ -25,8 +25,10 @@ public class TestInfoBookBreadcrumbs {
     @Test
     public void testWidth() {
         assertEquals(24 + 35 + 28 + 42 + 48 + 4 * 14, InfoBookBreadcrumbs.getWidth(DEEP, SEPARATOR, ELLIPSIS, new Layout(true, 0, true)));
-        assertEquals(24 + 35 + 28 + 42 + 4 * 14, InfoBookBreadcrumbs.getWidth(DEEP, SEPARATOR, ELLIPSIS, new Layout(false, 0, true)));
-        assertEquals(24 + 6 + 42 + 3 * 14, InfoBookBreadcrumbs.getWidth(DEEP, SEPARATOR, ELLIPSIS, new Layout(false, 2, true)));
+        assertEquals(24 + 35 + 28 + 42 + 3 * 14, InfoBookBreadcrumbs.getWidth(DEEP, SEPARATOR, ELLIPSIS, new Layout(false, 0, true)));
+        assertEquals(24 + 6 + 42 + 2 * 14, InfoBookBreadcrumbs.getWidth(DEEP, SEPARATOR, ELLIPSIS, new Layout(false, 2, true)));
+        assertEquals(24, InfoBookBreadcrumbs.getWidth(new int[]{24}, SEPARATOR, ELLIPSIS, new Layout(true, 0, true)));
+        assertEquals(24, InfoBookBreadcrumbs.getWidth(new int[]{24, 44}, SEPARATOR, ELLIPSIS, new Layout(false, 0, true)));
     }
 
     @Test

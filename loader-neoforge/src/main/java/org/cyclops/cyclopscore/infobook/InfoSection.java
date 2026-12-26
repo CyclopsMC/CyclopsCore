@@ -41,8 +41,8 @@ public class InfoSection {
     private static final int TITLE_LINES = 4;
     private static final int APPENDIX_OFFSET_LINE = 1;
     // In the flow layout, the room above an appendix for its banner, and below it for its border.
-    private static final int APPENDIX_FLOW_PADDING_TOP = 6;
-    private static final int APPENDIX_FLOW_PADDING_BOTTOM = 4;
+    private static final int APPENDIX_FLOW_PADDING_TOP = 5;
+    private static final int APPENDIX_FLOW_PADDING_BOTTOM = 6;
     private static final int LINK_INDENT = 8;
 
     @Getter private final IInfoBook infoBook;
@@ -285,10 +285,7 @@ public class InfoSection {
                     anchor = paragraphs.size();
                 }
                 if (anchor == i) {
-                    int height = APPENDIX_FLOW_PADDING_TOP + appendix.getContentHeight() + APPENDIX_FLOW_PADDING_BOTTOM;
-                    // Banners stick out above their appendix, so they need more room below text than below another appendix.
-                    boolean belowText = sources.isEmpty() ? isTitlePage(0) : !(sources.getLast() instanceof SectionAppendix);
-                    items.add(new InfoSectionFlow.Item((int) Math.ceil((double) height / lineHeight), true, belowText));
+                    items.add(InfoSectionFlow.Item.block(getAppendixFlowLines(appendix, lineHeight)));
                     sources.add(appendix);
                 }
             }
@@ -314,6 +311,7 @@ public class InfoSection {
         }
         ChatFormatting termFormatting = getInfoBook().getTermFormatting();
         Map<String, InfoSection> terms = termFormatting != null ? getRoot().getTermLinks() : Collections.emptyMap();
+        Style linkStyle = Style.EMPTY.withColor(getInfoBook().getLinkColor()).withUnderlined(getInfoBook().isLinkUnderlined());
         for (int i = 0; i < items.size(); i++) {
             List<InfoSectionFlow.Position> positions = result.positions().get(i);
             Object source = sources.get(i);
@@ -326,7 +324,7 @@ public class InfoSection {
                 link.setLines(items.get(i).lines());
                 links.get(positions.get(0).page()).add(link);
             } else {
-                List<InfoSectionText.Line> lines = InfoSectionText.link((List<String>) source, fontRenderer, terms, this, getInfoBook().getLinkColor(), termFormatting);
+                List<InfoSectionText.Line> lines = InfoSectionText.link((List<String>) source, fontRenderer, terms, this, linkStyle, termFormatting);
                 for (int j = 0; j < lines.size(); j++) {
                     InfoSectionFlow.Position position = positions.get(j);
                     List<FormattedCharSequence> page = localizedPages.get(position.page());
@@ -640,8 +638,19 @@ public class InfoSection {
         return new InfoSection.Location(page, this);
     }
 
+    protected static int getAppendixFlowLines(SectionAppendix appendix, int lineHeight) {
+        return (int) Math.ceil((double) (APPENDIX_FLOW_PADDING_TOP + appendix.getContentHeight() + APPENDIX_FLOW_PADDING_BOTTOM) / lineHeight);
+    }
+
     protected static int getAppendixOffsetLine(Font fontRenderer, SectionAppendix appendix) {
-        return getFontHeight(fontRenderer) * appendix.getLineStart() + (appendix.getInfoBook().isFlowLayout() ? APPENDIX_FLOW_PADDING_TOP : 0);
+        int lineHeight = getFontHeight(fontRenderer);
+        int offset = lineHeight * appendix.getLineStart();
+        if (appendix.getInfoBook().isFlowLayout()) {
+            // The room that is left in the last line is divided over the top and bottom
+            int spare = getAppendixFlowLines(appendix, lineHeight) * lineHeight - APPENDIX_FLOW_PADDING_TOP - appendix.getContentHeight() - APPENDIX_FLOW_PADDING_BOTTOM;
+            offset += APPENDIX_FLOW_PADDING_TOP + spare / 2;
+        }
+        return offset;
     }
 
     public ArrayList<String> getTags() {

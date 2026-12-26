@@ -339,23 +339,28 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
 
         // The first page of the book has no path.
         int maxX = x + available;
+        boolean first = true;
         for (int i = 0; i < path.size() && path.size() > 1; i++) {
             if (!InfoBookBreadcrumbs.isShown(i, path.size(), layout)) {
                 continue;
             }
+            if (!first) {
+                headerTexts.add(new HeaderText(BREADCRUMB_SEPARATOR, x, y));
+                x += separatorWidth;
+            }
+            first = false;
             InfoSection section = path.get(i);
             String label = font.plainSubstrByWidth(titles.get(i), Math.max(0, maxX - x));
             int width = font.width(label);
             if (i < path.size() - 1) {
                 this.addRenderableWidget(new LabelButton(x, y, width, InfoSection.getFontHeight(font), label, button -> navigateTo(section), this));
-                headerTexts.add(new HeaderText(BREADCRUMB_SEPARATOR, x + width, y));
-                x += width + separatorWidth;
             } else {
                 headerTexts.add(new HeaderText(label, x, y));
             }
+            x += width;
             if (i == 0 && layout.hidden() > 0) {
-                headerTexts.add(new HeaderText("…" + BREADCRUMB_SEPARATOR, x, y));
-                x += font.width("…") + separatorWidth;
+                headerTexts.add(new HeaderText(BREADCRUMB_SEPARATOR + "…", x, y));
+                x += separatorWidth + font.width("…");
             }
         }
     }
@@ -491,7 +496,18 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
      * @param page        The page number, starting from zero.
      */
     public void drawPageFootnote(GuiGraphics guiGraphics, InfoSection section, int x, int y, int width, int page) {
-        drawScaledCenteredString(guiGraphics, section.getLocalizedTitle() + " - " + (page + 1) + "/" + section.getPages(), x, y, width, 0.6f, (int) (width * 0.75f), Helpers.RGBToInt(190, 190, 190));
+        if (!infoBook.isFlowLayout()) {
+            drawScaledCenteredString(guiGraphics, section.getLocalizedTitle() + " - " + (page + 1) + "/" + section.getPages(), x, y, width, 0.6f, (int) (width * 0.75f), Helpers.RGBToInt(190, 190, 190));
+            return;
+        }
+        String title = ChatFormatting.stripFormatting(section.getLocalizedTitle());
+        String pageNumber = " · " + (page + 1) + " / " + section.getPages();
+        if (font.width(title + pageNumber) > width) {
+            title = font.plainSubstrByWidth(title, width - font.width("…" + pageNumber)) + "…";
+        }
+        // The title of the book itself is already on its cover.
+        String footnote = section.isRoot() ? (page + 1) + " / " + section.getPages() : title + pageNumber;
+        guiGraphics.drawString(font, footnote, x + (width - font.width(footnote)) / 2, y - font.lineHeight / 2, getSecondaryTextColor(), false);
     }
 
     protected void renderBackgroundSuper(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
@@ -888,7 +904,11 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
                     guiGraphics.drawString(guiInfoBook.getFont(), this.label, getX(), getY(), color, false);
                 }
                 if (isMouseOver(mouseX, mouseY)) {
-                    guiGraphics.fill(getX(), getY() + this.height - 1, getX() + this.width, getY() + this.height, color);
+                    if (this.label == null && guiInfoBook.infoBook.isLinkUnderlined()) {
+                        guiGraphics.fill(getX() - 1, getY() - 1, getX() + this.width, getY() + this.height, 0x30FFFFFF & color);
+                    } else {
+                        guiGraphics.fill(getX(), getY() + this.height - 1, getX() + this.width, getY() + this.height, color);
+                    }
                 }
             }
         }

@@ -21,7 +21,7 @@ public class InfoBookBreadcrumbs {
      * then the sections between the root and the parent, and finally the index.
      *
      * @param widths         The widths of the section titles in the path.
-     * @param separatorWidth The width of the separator that follows each section except the current one.
+     * @param separatorWidth The width of the separator between two parts that are shown.
      * @param ellipsisWidth  The width of the ellipsis that replaces hidden sections.
      * @param indexWidth     The room that the index needs, or zero if there is none.
      * @param available      The width of the line.
@@ -56,13 +56,15 @@ public class InfoBookBreadcrumbs {
     }
 
     public static int getWidth(int[] widths, int separatorWidth, int ellipsisWidth, Layout layout) {
-        int width = layout.hidden() > 0 ? ellipsisWidth + separatorWidth : 0;
+        int width = layout.hidden() > 0 ? ellipsisWidth : 0;
+        int parts = layout.hidden() > 0 ? 1 : 0;
         for (int i = 0; i < widths.length; i++) {
             if (isShown(i, widths.length, layout)) {
-                width += widths[i] + (i < widths.length - 1 ? separatorWidth : 0);
+                width += widths[i];
+                parts++;
             }
         }
-        return width;
+        return width + Math.max(0, parts - 1) * separatorWidth;
     }
 
 }

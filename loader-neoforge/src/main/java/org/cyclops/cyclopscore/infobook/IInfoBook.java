@@ -57,4 +57,11 @@ public interface IInfoBook {
         return 0x00007D;
     }
 
+    /**
+     * @return If links inside text are underlined, for books in which terms that are no link have a color as well.
+     */
+    public default boolean isLinkUnderlined() {
+        return false;
+    }
+
 }

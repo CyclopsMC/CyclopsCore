@@ -88,7 +88,71 @@ public class TestInfoSectionFlow {
         Result result = InfoSectionFlow.paginate(List.of(Item.text(2), Item.block(3), Item.text(1)), 10, 0);
         assertEquals(1, result.pages());
         assertEquals(List.of(new Position(0, 3)), result.positions().get(1));
-        assertEquals(List.of(new Position(0, 7)), result.positions().get(2));
+        assertEquals(List.of(new Position(0, 6)), result.positions().get(2));
+    }
+
+    @Test
+    public void testBlocksHaveNoGapBetweenThem() {
+        Result result = InfoSectionFlow.paginate(List.of(Item.block(3), Item.block(2), Item.text(1)), 10, 0);
+        assertEquals(List.of(new Position(0, 0)), result.positions().get(0));
+        assertEquals(List.of(new Position(0, 3)), result.positions().get(1));
+        assertEquals(List.of(new Position(0, 5)), result.positions().get(2));
+    }
+
+    @Test
+    public void testTextFillsThePageBeforeABlockThatDoesNotFit() {
+        Result result = InfoSectionFlow.paginate(List.of(Item.text(2), Item.block(8), Item.text(4)), 10, 0);
+        assertEquals(2, result.pages());
+        assertEquals(List.of(new Position(1, 0)), result.positions().get(1));
+        assertEquals(List.of(new Position(0, 3), new Position(0, 4), new Position(0, 5), new Position(0, 6)), result.positions().get(2));
+    }
+
+    @Test
+    public void testTextContinuesBelowABlockThatMoved() {
+        Result result = InfoSectionFlow.paginate(List.of(Item.text(2), Item.block(6), Item.text(9)), 8, 0);
+        assertEquals(3, result.pages());
+        assertEquals(List.of(new Position(1, 0)), result.positions().get(1));
+        assertEquals(List.of(new Position(0, 3), new Position(0, 4), new Position(0, 5), new Position(0, 6), new Position(0, 7),
+                new Position(1, 6), new Position(1, 7), new Position(2, 0), new Position(2, 1)), result.positions().get(2));
+    }
+
+    @Test
+    public void testParagraphIsNotSplitForLittleRoomBeforeABlockThatMoved() {
+        Result result = InfoSectionFlow.paginate(List.of(Item.text(6), Item.block(8), Item.text(6)), 10, 0);
+        assertEquals(3, result.pages());
+        assertEquals(List.of(new Position(1, 0)), result.positions().get(1));
+        assertEquals(List.of(new Position(1, 8), new Position(1, 9), new Position(2, 0), new Position(2, 1), new Position(2, 2), new Position(2, 3)), result.positions().get(2));
+    }
+
+    @Test
+    public void testShortParagraphFitsBeforeABlockThatMoved() {
+        Result result = InfoSectionFlow.paginate(List.of(Item.text(6), Item.block(8), Item.text(2)), 10, 0);
+        assertEquals(2, result.pages());
+        assertEquals(List.of(new Position(0, 7), new Position(0, 8)), result.positions().get(2));
+        assertEquals(List.of(new Position(1, 0)), result.positions().get(1));
+    }
+
+    @Test
+    public void testBlocksStayInOrder() {
+        Result result = InfoSectionFlow.paginate(List.of(Item.text(2), Item.block(8), Item.block(2)), 10, 0);
+        assertEquals(2, result.pages());
+        assertEquals(List.of(new Position(1, 0)), result.positions().get(1));
+        assertEquals(List.of(new Position(1, 8)), result.positions().get(2));
+    }
+
+    @Test
+    public void testMovedBlocksThatDoNotFitTogether() {
+        Result result = InfoSectionFlow.paginate(List.of(Item.text(2), Item.block(8), Item.block(8), Item.text(1)), 10, 0);
+        assertEquals(3, result.pages());
+        assertEquals(List.of(new Position(1, 0)), result.positions().get(1));
+        assertEquals(List.of(new Position(2, 0)), result.positions().get(2));
+        assertEquals(List.of(new Position(0, 3)), result.positions().get(3));
+    }
+
+    @Test
+    public void testBlockBelowRows() {
+        Result result = InfoSectionFlow.paginate(List.of(Item.row(1), Item.row(1), Item.block(3)), 10, 0);
+        assertEquals(List.of(new Position(0, 3)), result.positions().get(2));
     }
 
     @Test

@@ -184,11 +184,11 @@ public class InfoSectionText {
      * @param font      The font.
      * @param terms     The sections to link to, by normalized term.
      * @param self      The section the lines are in.
-     * @param linkColor The color of links, as RGB.
+     * @param linkStyle The style of links.
      * @param termFormatting The formatting that marks a term, or null to not link terms.
      * @return The lines to draw, with the position of their links.
      */
-    public static List<Line> link(List<String> rawLines, Font font, Map<String, InfoSection> terms, @Nullable InfoSection self, int linkColor, @Nullable ChatFormatting termFormatting) {
+    public static List<Line> link(List<String> rawLines, Font font, Map<String, InfoSection> terms, @Nullable InfoSection self, Style linkStyle, @Nullable ChatFormatting termFormatting) {
         List<List<Segment>> parsed = Lists.newArrayListWithCapacity(rawLines.size());
         if (!terms.isEmpty() && termFormatting != null) {
             for (String rawLine : rawLines) {
@@ -197,7 +197,6 @@ public class InfoSectionText {
             findTerms(parsed, terms, self, termFormatting);
         }
 
-        Style linkStyle = Style.EMPTY.withColor(linkColor);
         List<Line> lines = Lists.newArrayListWithCapacity(rawLines.size());
         for (int i = 0; i < rawLines.size(); i++) {
             List<Segment> segments = parsed.isEmpty() ? Collections.emptyList() : parsed.get(i);
