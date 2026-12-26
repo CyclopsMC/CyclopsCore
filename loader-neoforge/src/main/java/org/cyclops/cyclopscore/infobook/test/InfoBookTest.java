@@ -1,5 +1,6 @@
 package org.cyclops.cyclopscore.infobook.test;
 
+import net.minecraft.ChatFormatting;
 import org.cyclops.cyclopscore.CyclopsCoreNeoForge;
 import org.cyclops.cyclopscore.infobook.InfoBook;
 
@@ -13,6 +14,16 @@ public class InfoBookTest extends InfoBook {
 
     public InfoBookTest() {
         super(CyclopsCoreNeoForge._instance, 2, "http://example.org");
+    }
+
+    @Override
+    public boolean isFlowLayout() {
+        return true;
+    }
+
+    @Override
+    public ChatFormatting getTermFormatting() {
+        return ChatFormatting.BOLD;
     }
 
     public static InfoBookTest getInstance() {
