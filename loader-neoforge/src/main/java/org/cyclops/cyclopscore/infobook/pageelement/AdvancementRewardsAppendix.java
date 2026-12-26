@@ -160,8 +160,10 @@ public class AdvancementRewardsAppendix extends SectionAppendix {
 
             // Icons are drawn at half their size in compact rows
             float iconScale = compact ? 0.5F : 1;
+            int iconSize = (int) (SLOT_SIZE * iconScale);
+            int iconY = y + offsetY + (compact ? 1 : 0);
             guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(x + PADDING, y + offsetY + (compact ? 1 : 0), 0);
+            guiGraphics.pose().translate(x + PADDING, iconY, 0);
             guiGraphics.pose().scale(iconScale, iconScale, 1);
             String title;
             if (display == null) {
@@ -172,15 +174,16 @@ public class AdvancementRewardsAppendix extends SectionAppendix {
                 title = display.getTitle().getString();
             }
             guiGraphics.pose().popPose();
-            int textX = x + PADDING + (int) (SLOT_SIZE * iconScale) + 5;
+            int textX = x + PADDING + iconSize + 5;
             int textY = y + offsetY + (getRowHeight() - font.lineHeight) / 2 + 1;
             guiGraphics.drawString(font, fitText(font, title, checkboxX - 3 - textX), textX, textY, done ? COLOR_TEXT : COLOR_TEXT_DIMMED, false);
             drawCheckbox(guiGraphics, checkboxX, textY, done);
 
             AdvancedButton button = renderButtonHolders.get(advancements[i]);
-            button.update(x + PADDING, y + offsetY, Component.literal(""), null, gui);
-            button.setWidth(width - 2 * PADDING);
-            button.setHeight(getRowHeight());
+            // The tooltip is only shown over the icon
+            button.update(x + PADDING, iconY, Component.literal(""), null, gui);
+            button.setWidth(iconSize);
+            button.setHeight(iconSize);
             offsetY += getRowHeight();
         }
 
