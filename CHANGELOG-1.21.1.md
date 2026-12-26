@@ -1,8 +1,16 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.31.0"></a>
+## [1.21.1-1.31.0](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.6...1.21.1-1.31.0) - 2026-12-26 14:30:53
+
+### Added
+* Show advancement rewards in info books as checklist (#293)
+* Add flow layout and breadcrumbs to info books (#290)
+  This improves the display of Integrated Dynamics and EvilCraft's books.
+
 <a name="1.21.1-1.30.6"></a>
-## [1.21.1-1.30.6](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.5...1.21.1-1.30.6) - 2026-12-24 09:56:11
+## [1.21.1-1.30.6](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.5...1.21.1-1.30.6) - 2026-12-24 09:56:11 +0100
 
 ### Fixed
 * Fix infobook factories getting lost during parallel mod setup (#281)

@@ -1,0 +1,6 @@
+As always, don't forget to backup your world before updating!
+
+Additions:
+* Show advancement rewards in info books as checklist (#293)
+* Add flow layout and breadcrumbs to info books (#290)
+  This improves the display of Integrated Dynamics and EvilCraft's books.
