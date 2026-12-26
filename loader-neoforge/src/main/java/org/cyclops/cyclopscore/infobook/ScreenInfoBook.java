@@ -45,6 +45,7 @@ import java.util.List;
  */
 public abstract class ScreenInfoBook<T extends ContainerExtended> extends AbstractContainerScreen<T> {
 
+    private static final float FOOTNOTE_SCALE = 0.75F;
     private static final int HR_WIDTH = 88;
     private static final int HR_HEIGHT = 10;
     private static final int BANNER_WIDTH = 91;
@@ -502,12 +503,13 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
         }
         String title = ChatFormatting.stripFormatting(section.getLocalizedTitle());
         String pageNumber = " · " + (page + 1) + " / " + section.getPages();
-        if (font.width(title + pageNumber) > width) {
-            title = font.plainSubstrByWidth(title, width - font.width("…" + pageNumber)) + "…";
+        int maxWidth = (int) (width / FOOTNOTE_SCALE);
+        if (font.width(title + pageNumber) > maxWidth) {
+            title = font.plainSubstrByWidth(title, maxWidth - font.width("…" + pageNumber)) + "…";
         }
         // The title of the book itself is already on its cover.
         String footnote = section.isRoot() ? (page + 1) + " / " + section.getPages() : title + pageNumber;
-        guiGraphics.drawString(font, footnote, x + (width - font.width(footnote)) / 2, y - font.lineHeight / 2, getSecondaryTextColor(), false);
+        drawScaledCenteredString(guiGraphics, footnote, x, y, width, FOOTNOTE_SCALE, getSecondaryTextColor());
     }
 
     protected void renderBackgroundSuper(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
