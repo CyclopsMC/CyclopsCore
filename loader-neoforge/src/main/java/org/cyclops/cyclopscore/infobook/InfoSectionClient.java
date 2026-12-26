@@ -51,13 +51,11 @@ public class InfoSectionClient {
 
             // Draw title if on first page
             if (this.infoSection.isTitlePage(page)) {
-                gui.drawScaledCenteredString(guiGraphics, this.infoSection.getLocalizedTitle(), mouseX, mouseY + yOffset + 10, width, 1.5f, width, gui.getTitleColor());
-                gui.drawHorizontalRule(guiGraphics, mouseX + width / 2, mouseY + yOffset);
-                gui.drawHorizontalRule(guiGraphics, mouseX + width / 2, mouseY + yOffset + 21);
+                gui.drawSectionTitle(guiGraphics, this.infoSection, mouseX, mouseY + yOffset, width);
             }
 
             // Draw current page/section indication
-            gui.drawScaledCenteredString(guiGraphics, this.infoSection.getLocalizedTitle() + " - " + (page + 1) + "/" + this.infoSection.getPages(), mouseX + (((page % 2 == 0) ? 1 : -1) * footnoteOffsetX), mouseY + height + footnoteOffsetY, width, 0.6f, (int) (width * 0.75f), IModHelpers.get().getBaseHelpers().RGBAToInt(190, 190, 190, 255));
+            gui.drawPageFootnote(guiGraphics, this.infoSection, mouseX + (((page % 2 == 0) ? 1 : -1) * footnoteOffsetX), mouseY + height + footnoteOffsetY, width, page);
 
             // Draw appendixes
             for (SectionAppendix appendix : this.infoSection.getAppendixes()) {

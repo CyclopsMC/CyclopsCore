@@ -8,7 +8,7 @@ import org.cyclops.cyclopscore.helper.IModHelpers;
 import org.cyclops.cyclopscore.infobook.ScreenInfoBook;
 
 /**
- * Gui for the On the Dynamics of Integration book.
+ * Gui for the test info book.
  * @author rubensworks
  */
 public class ContainerScreenInfoBookTest extends ScreenInfoBook<ContainerInfoBookTest> {
@@ -34,17 +34,37 @@ public class ContainerScreenInfoBookTest extends ScreenInfoBook<ContainerInfoBoo
 
     @Override
     protected int getPageYOffset() {
+        return 24;
+    }
+
+    @Override
+    protected int getMaxLines(int lineHeight) {
+        return (getGuiHeight() - getPageYOffset() - 28) / lineHeight;
+    }
+
+    @Override
+    protected int getLinkOffsetY() {
+        return 0;
+    }
+
+    @Override
+    protected boolean hasBreadcrumbs() {
+        return true;
+    }
+
+    @Override
+    protected int getBreadcrumbOffsetY() {
         return 9;
     }
 
     @Override
     protected int getFootnoteOffsetX() {
-        return -2;
+        return 0;
     }
 
     @Override
     protected int getFootnoteOffsetY() {
-        return -8;
+        return -17;
     }
 
     @Override
@@ -59,7 +79,8 @@ public class ContainerScreenInfoBookTest extends ScreenInfoBook<ContainerInfoBoo
 
     @Override
     protected int getOffsetXForPageBase(int page) {
-        return page == 0 ? 20 : 10;
+        // The book in the vanilla texture starts after 20 transparent pixels
+        return page == 0 ? 36 : 8;
     }
 
     @Override
