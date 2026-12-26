@@ -7,6 +7,7 @@ import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -45,13 +46,16 @@ public class AdvancementRewardsAppendix extends SectionAppendix {
     private static final int ROW_HEIGHT_COMPACT = 10;
     private static final int DIVIDER_HEIGHT = 5;
     private static final int CHECKBOX_SIZE = 7;
-    private static final int BUTTON_HEIGHT = 13;
+    private static final int BUTTON_HEIGHT = 16;
     private static final int BUTTON_MIN_WIDTH = 58;
     private static final int COLOR_TEXT = 0xFF000000;
     private static final int COLOR_TEXT_DIMMED = 0x90000000;
     private static final int COLOR_COLLECTED = 0xFF1C6E28;
     private static final int COLOR_REWARD_DIMMED = 0x80FFFFFF;
     private static final long ADVANCEMENT_INFO_REQUEST_TIMEOUT = 60;
+    private static final WidgetSprites BUTTON_SPRITES = new WidgetSprites(
+            ResourceLocation.withDefaultNamespace("widget/button"),
+            ResourceLocation.withDefaultNamespace("widget/button_highlighted"));
 
     private static final AdvancedButtonEnum COLLECT = AdvancedButtonEnum.create();
     private final AdvancedButtonEnum[] rewards;
@@ -223,31 +227,31 @@ public class AdvancementRewardsAppendix extends SectionAppendix {
             return;
         }
 
-        int color = enabled ? 0xFF000000 | getInfoBook().getLinkColor() : COLOR_TEXT_DIMMED;
+        int labelX = buttonX + (buttonWidth - labelWidth) / 2;
         if (enabled) {
             boolean hovering = mx >= buttonX && mx < buttonX + buttonWidth && my >= y && my < y + BUTTON_HEIGHT;
-            // The button pulses until it is hovered
-            int alpha = hovering ? 0xC0 : 0x40 + Math.abs(10 - gui.getTick() % 20) * 6;
-            guiGraphics.fill(buttonX, y, buttonX + buttonWidth, y + BUTTON_HEIGHT, alpha << 24 | 0xFFFFFF);
+            guiGraphics.blitSprite(BUTTON_SPRITES.get(true, hovering), buttonX, y, buttonWidth, BUTTON_HEIGHT);
+            guiGraphics.drawString(font, label, labelX, labelY, 0xFFFFFFFF, true);
+        } else {
+            drawFrame(guiGraphics, buttonX, y, buttonWidth, BUTTON_HEIGHT, 0x60000000);
+            guiGraphics.drawString(font, label, labelX, labelY, COLOR_TEXT_DIMMED, false);
         }
-        int frameColor = enabled ? color : 0x60000000;
-        guiGraphics.fill(buttonX - 1, y - 1, buttonX + buttonWidth + 1, y, frameColor);
-        guiGraphics.fill(buttonX - 1, y + BUTTON_HEIGHT, buttonX + buttonWidth + 1, y + BUTTON_HEIGHT + 1, frameColor);
-        guiGraphics.fill(buttonX - 1, y, buttonX, y + BUTTON_HEIGHT, frameColor);
-        guiGraphics.fill(buttonX + buttonWidth, y, buttonX + buttonWidth + 1, y + BUTTON_HEIGHT, frameColor);
-        guiGraphics.drawString(font, label, x + (width - labelWidth) / 2 + 1, labelY, color, false);
     }
 
     @OnlyIn(Dist.CLIENT)
     protected void drawCheckbox(GuiGraphics guiGraphics, int x, int y, boolean checked) {
-        int end = CHECKBOX_SIZE - 1;
-        guiGraphics.fill(x, y, x + CHECKBOX_SIZE, y + 1, COLOR_TEXT_DIMMED);
-        guiGraphics.fill(x, y + end, x + CHECKBOX_SIZE, y + CHECKBOX_SIZE, COLOR_TEXT_DIMMED);
-        guiGraphics.fill(x, y + 1, x + 1, y + end, COLOR_TEXT_DIMMED);
-        guiGraphics.fill(x + end, y + 1, x + CHECKBOX_SIZE, y + end, COLOR_TEXT_DIMMED);
+        drawFrame(guiGraphics, x, y, CHECKBOX_SIZE, CHECKBOX_SIZE, COLOR_TEXT_DIMMED);
         if (checked) {
             drawHalfSize(guiGraphics, Images.OK, x, y);
         }
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    protected static void drawFrame(GuiGraphics guiGraphics, int x, int y, int width, int height, int color) {
+        guiGraphics.fill(x, y, x + width, y + 1, color);
+        guiGraphics.fill(x, y + height - 1, x + width, y + height, color);
+        guiGraphics.fill(x, y + 1, x + 1, y + height - 1, color);
+        guiGraphics.fill(x + width - 1, y + 1, x + width, y + height - 1, color);
     }
 
     @OnlyIn(Dist.CLIENT)
