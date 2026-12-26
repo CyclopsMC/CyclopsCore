@@ -99,7 +99,9 @@ public class AdvancementRewardsAppendix extends SectionAppendix {
 
     @Override
     protected int getHeight() {
-        return height + ((int) Math.ceil((advancementRewards.getAdvancements().size() * (SLOT_SIZE + SLOT_PADDING * 2)) / MAX_WIDTH + 1) * (SLOT_SIZE + SLOT_PADDING * 2)) + 23;
+        int slotsPerRow = (MAX_WIDTH - SLOT_SIZE) / (SLOT_SIZE + SLOT_PADDING * 2) + 1;
+        int rows = Math.max(1, (advancementRewards.getAdvancements().size() + slotsPerRow - 1) / slotsPerRow);
+        return height + rows * (SLOT_SIZE + SLOT_PADDING * 2) + 23;
     }
 
     protected void requestAdvancementInfo() {
@@ -133,7 +135,6 @@ public class AdvancementRewardsAppendix extends SectionAppendix {
             if (advancement == null) {
                 allAchievementsValid = false;
                 Images.LOCKED.draw(guiGraphics, x + offsetX + 2, y + offsetY + 1);
-                renderButtonHolders.get(advancements[i]).update(x + offsetX, y + offsetY, Component.literal(""), null, gui);
             } else {
                 int finalOffsetX = offsetX;
                 int finalOffsetY = offsetY;
@@ -143,9 +144,9 @@ public class AdvancementRewardsAppendix extends SectionAppendix {
                 } else {
                     allAchievementsValid = false;
                 }
-                renderButtonHolders.get(advancements[i]).update(x + offsetX, y + offsetY, Component.literal(""), null, gui);
-                offsetX += SLOT_SIZE + SLOT_PADDING * 2;
             }
+            renderButtonHolders.get(advancements[i]).update(x + offsetX, y + offsetY, Component.literal(""), null, gui);
+            offsetX += SLOT_SIZE + SLOT_PADDING * 2;
         }
 
         boolean taken = advancementRewards.isObtained(Minecraft.getInstance().player);
