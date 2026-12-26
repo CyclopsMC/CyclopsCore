@@ -123,14 +123,15 @@ public abstract class ScreenInfoBook<T extends ContainerExtended> extends Abstra
 
     @Override
     public void init() {
+        // Other mods place their overlays around these bounds
+        imageWidth = getGuiWidth();
+        imageHeight = getGuiHeight();
         super.init();
 
         this.clearWidgets();
 
         left = (width - getGuiWidth()) / 2;
         top = (height - getGuiHeight()) / 2;
-        imageWidth = getGuiWidth();
-        imageHeight = getGuiHeight();
 
         this.addRenderableWidget(this.buttonNextPage = new NextPageButton(left + getPageWidth() + 100 + getPrevNextOffsetX(), top + 156 + getPrevNextOffsetY(), 0, 180, 18, 10, (button) -> {
             InfoSection.Location location = infoBook.getCurrentSection().getNext(infoBook.getCurrentPage() + getPages() - 1, MinecraftHelpers.isShifted());
