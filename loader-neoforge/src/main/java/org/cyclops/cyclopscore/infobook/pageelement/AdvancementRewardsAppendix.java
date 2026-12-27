@@ -7,7 +7,6 @@ import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -53,9 +52,8 @@ public class AdvancementRewardsAppendix extends SectionAppendix {
     private static final int COLOR_COLLECTED = 0xFF1C6E28;
     private static final int COLOR_REWARD_DIMMED = 0x80FFFFFF;
     private static final long ADVANCEMENT_INFO_REQUEST_TIMEOUT = 60;
-    private static final WidgetSprites BUTTON_SPRITES = new WidgetSprites(
-            ResourceLocation.withDefaultNamespace("widget/button"),
-            ResourceLocation.withDefaultNamespace("widget/button_highlighted"));
+    private static final ResourceLocation BUTTON_SPRITE = ResourceLocation.withDefaultNamespace("widget/button");
+    private static final ResourceLocation BUTTON_SPRITE_HIGHLIGHTED = ResourceLocation.withDefaultNamespace("widget/button_highlighted");
 
     private static final AdvancedButtonEnum COLLECT = AdvancedButtonEnum.create();
     private final AdvancedButtonEnum[] rewards;
@@ -233,7 +231,7 @@ public class AdvancementRewardsAppendix extends SectionAppendix {
         int labelX = buttonX + (buttonWidth - labelWidth) / 2;
         if (enabled) {
             boolean hovering = mx >= buttonX && mx < buttonX + buttonWidth && my >= y && my < y + BUTTON_HEIGHT;
-            guiGraphics.blitSprite(BUTTON_SPRITES.get(true, hovering), buttonX, y, buttonWidth, BUTTON_HEIGHT);
+            guiGraphics.blitSprite(hovering ? BUTTON_SPRITE_HIGHLIGHTED : BUTTON_SPRITE, buttonX, y, buttonWidth, BUTTON_HEIGHT);
             guiGraphics.drawString(font, label, labelX, labelY, 0xFFFFFFFF, true);
         } else {
             drawFrame(guiGraphics, buttonX, y, buttonWidth, BUTTON_HEIGHT, 0x60000000);
