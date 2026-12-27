@@ -1,8 +1,14 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.32.1"></a>
+## [26.1.2-1.32.1](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.32.0...26.1.2-1.32.1) - 2026-12-27 07:19:36
+
+### Fixed
+* Fix server crash when loading info books with advancement rewards (#295)
+
 <a name="26.1.2-1.32.0"></a>
-## [26.1.2-1.32.0](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.10...26.1.2-1.32.0) - 2026-12-26 14:32:23
+## [26.1.2-1.32.0](https://github.com/CyclopsMC/CyclopsCore/compare/26.1.2-1.31.10...26.1.2-1.32.0) - 2026-12-26 14:32:23 +0100
 
 ### Added
 * Show advancement rewards in info books as checklist (#293)

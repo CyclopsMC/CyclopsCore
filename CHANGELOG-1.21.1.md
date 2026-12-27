@@ -1,8 +1,14 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.31.1"></a>
+## [1.21.1-1.31.1](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.31.0...1.21.1-1.31.1) - 2026-12-27 07:18:08
+
+### Fixed
+* Fix server crash when loading info books with advancement rewards (#295)
+
 <a name="1.21.1-1.31.0"></a>
-## [1.21.1-1.31.0](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.6...1.21.1-1.31.0) - 2026-12-26 14:30:53
+## [1.21.1-1.31.0](https://github.com/CyclopsMC/CyclopsCore/compare/1.21.1-1.30.6...1.21.1-1.31.0) - 2026-12-26 14:30:53 +0100
 
 ### Added
 * Show advancement rewards in info books as checklist (#293)
